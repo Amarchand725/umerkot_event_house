@@ -61,12 +61,15 @@ class Employee extends Model
     }
     public function compensations()
     {
-        return $this->hasMany(EmployeeCompensation::class, 'employee_id', 'id');
+        return $this->hasMany(EmployeeCompensation::class, 'employee_id', 'id')
+            ->orderByDesc('effective_from')
+            ->orderByDesc('id');
     }
 
     public function compensation()
     {
-        return $this->hasOne(EmployeeCompensation::class, 'employee_id', 'id');
+        return $this->hasOne(EmployeeCompensation::class, 'employee_id', 'id')
+            ->latestOfMany('effective_from');
     }
 
     public function refrence()

@@ -84,6 +84,13 @@ $(document).on('click', '.show', function () {
                 }
             }else{
                 $(targeted_modal).find('#show-content').html(response);
+                var show_tab = clicked.attr('data-show-tab');
+                if (show_tab) {
+                    var tabTrigger = $(targeted_modal).find('[data-bs-target="' + show_tab + '"]')[0];
+                    if (tabTrigger) {
+                        bootstrap.Tab.getOrCreateInstance(tabTrigger).show();
+                    }
+                }
             }
         }
     });

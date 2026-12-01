@@ -8,6 +8,7 @@ use App\Modules\Employee\Models\Employee;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Refrence;
 use App\Helpers\FileUploader;
+use Illuminate\Support\Carbon;
 
 class EmployeeRepository extends BaseRepository implements EmployeeContract
 {
@@ -89,12 +90,40 @@ class EmployeeRepository extends BaseRepository implements EmployeeContract
             $model->save();
         }
 
-        // Compensation: Update existing record or create new one
+        // Keep compensation changes as dated history when a new effective date is supplied.
         if (!empty($payload['compensation'])) {
-            $model->compensation()->updateOrCreate(
-                ['employee_id' => $model->id],
-                $payload['compensation']
-            );
+            $compensationData = $payload['compensation'];
+            $currentCompensation = $model->compensations()
+                ->orderByDesc('effective_from')
+                ->orderByDesc('id')
+                ->first();
+
+            if (!$currentCompensation) {
+                $model->compensations()->create($compensationData);
+            } else {
+                $newEffectiveFrom = Carbon::parse($compensationData['effective_from'])->startOfDay();
+                $currentEffectiveFrom = Carbon::parse($currentCompensation->effective_from)->startOfDay();
+                $changed = collect($compensationData)->contains(function ($value, $key) use ($currentCompensation) {
+                    if ($key === 'effective_from') {
+                        return false;
+                    }
+
+                    $currentValue = $currentCompensation->getAttribute($key);
+                    return (string) ($value ?? '') !== (string) ($currentValue ?? '');
+                });
+
+                if ($changed && $newEffectiveFrom->greaterThan($currentEffectiveFrom)) {
+                    $previousEndDate = $newEffectiveFrom->copy()->subDay()->toDateString();
+                    if (!$currentCompensation->effective_to || $currentCompensation->effective_to->gt($previousEndDate)) {
+                        $currentCompensation->effective_to = $previousEndDate;
+                        $currentCompensation->save();
+                    }
+
+                    $model->compensations()->create($compensationData);
+                } else {
+                    $currentCompensation->fill($compensationData)->save();
+                }
+            }
         }
 
         // Avatar

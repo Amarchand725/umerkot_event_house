@@ -16,6 +16,8 @@
             @foreach ($events as $event)
                 <option
                     value="{{ $event->ulid }}"
+                    data-event-start="{{ $event->start_date ? \Illuminate\Support\Carbon::parse($event->start_date)->toDateString() : '' }}"
+                    data-event-end="{{ $event->end_date ? \Illuminate\Support\Carbon::parse($event->end_date)->toDateString() : '' }}"
                     {{ old('event_id') == $event->ulid ? 'selected' : '' }}
                 >
                     {{ $event?->customer?->name }} - {{ $event?->eventCategory?->name }} - {{ $event->start_date }}
@@ -148,6 +150,8 @@
         <span id="expense_date_error" class="text-danger error">
             {{ $errors->first('expense_date') }}
         </span>
+        <small id="expense-date-format" class="form-text text-muted"></small>
+        <small id="expense-date-range-hint" class="form-text text-muted"></small>
     </div>
 
 
@@ -178,4 +182,37 @@
             dropdownParent: $(this).parent(),
         });
     });
+
+    function updateExpenseDateRange() {
+        const selectedEvent = $('#event_id option:selected');
+        const startDate = selectedEvent.data('event-start') || '';
+        const endDate = selectedEvent.data('event-end') || '';
+        const expenseDate = $('#expense_date');
+
+        expenseDate.attr('min', startDate || null);
+        expenseDate.attr('max', endDate || null);
+
+        $('#expense-date-range-hint').text(selectedEvent.val()
+            ? (startDate && endDate
+                ? 'For this event, choose a date from ' + formatExpenseDate(startDate) + ' through ' + formatExpenseDate(endDate) + '.'
+                : 'This event needs valid start and end dates before an expense can be linked.')
+            : 'Select an event to limit the expense date to its event period.');
+    }
+
+    function formatExpenseDate(value) {
+        if (!value) return '';
+        const [year, month, day] = value.split('-');
+        const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+        return day + ' ' + monthNames[Number(month) - 1] + ' ' + year;
+    }
+
+    function updateExpenseDateFormat() {
+        const value = $('#expense_date').val();
+        $('#expense-date-format').text(value ? 'Selected date: ' + formatExpenseDate(value) : '');
+    }
+
+    $('#event_id').on('change', updateExpenseDateRange);
+    $('#expense_date').on('change input', updateExpenseDateFormat);
+    updateExpenseDateRange();
+    updateExpenseDateFormat();
 </script>

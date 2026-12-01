@@ -8,16 +8,23 @@
         'commission' => [$model->commission_rate, ' commission'],
         default => [null, ''],
     };
+    $employeeAvatarPath = $model->employee?->avatar?->path
+        ? asset('storage/' . $model->employee->avatar->path)
+        : asset('back-office/assets/img/avatars/default-avatar.png');
 @endphp
 
 <table class="table table-flush-spacing">
     <tr>
         <td class="text-nowrap fw-semibold">Employee</td>
-        <td>{{ $model->employee?->name ?? '-' }}</td>
-    </tr>
-    <tr>
-        <td class="text-nowrap fw-semibold">Joining Date</td>
-        <td>{{ $model->employee?->joining_date ? \Illuminate\Support\Carbon::parse($model->employee->joining_date)->format('d M Y') : '-' }}</td>
+        <td>
+            <div class="d-flex align-items-center gap-2">
+                <img src="{{ $employeeAvatarPath }}" width="48" height="48" class="rounded-circle" alt="Employee profile">
+                <div class="d-flex flex-column">
+                    <span class="fw-semibold">{{ $model->employee?->name ?? '-' }}</span>
+                    <small class="text-muted">Joined {{ $model->employee?->joining_date ? strtolower(\Illuminate\Support\Carbon::parse($model->employee->joining_date)->format('d M Y')) : '-' }}</small>
+                </div>
+            </div>
+        </td>
     </tr>
     <tr>
         <td class="text-nowrap fw-semibold">Designation</td>
@@ -44,8 +51,8 @@
     <tr>
         <td class="text-nowrap fw-semibold">Effective Period</td>
         <td>
-            {{ $model->effective_from?->format('d M Y') ?? '-' }}
-            – {{ $model->effective_to?->format('d M Y') ?? 'Ongoing' }}
+            {{ $model->effective_from ? strtolower($model->effective_from->format('d M Y')) : '-' }}
+            – {{ $model->effective_to ? strtolower($model->effective_to->format('d M Y')) : 'Ongoing' }}
         </td>
     </tr>
     <tr>

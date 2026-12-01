@@ -1,9 +1,9 @@
 @php
-    $brandPath = env('APP_FAVICON_PATH', 'back-office/assets/img/branding/apple-touch-icon.png');
+    $brandPath = config('app.APP_FAVICON_PATH', 'back-office/assets/img/branding/umerkot-events-logo.jpeg');
 @endphp
 
-<link 
+<link
     rel="icon"
-    type="image/x-icon"
-    href="{{ asset($brandPath ) }}"
+    type="image/jpeg"
+    href="{{ asset($brandPath) }}"
 >

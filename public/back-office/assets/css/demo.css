@@ -4,11 +4,11 @@
 ******************************************************************************/
 
 .light-style .menu .app-brand.demo {
-  height: 64px;
+  height: 72px;
 }
 
 .dark-style .menu .app-brand.demo {
-  height: 64px;
+  height: 72px;
 }
 
 /* .app-brand-logo.demo {
@@ -29,8 +29,8 @@
 
 /* OPEN sidebar */
 .app-brand-logo.demo {
-    width: 95px;
-    height: 38px;
+    width: 110px;
+    height: 58px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -38,12 +38,21 @@
 
 /* COLLAPSED sidebar (Vuexy default class) */
 .layout-menu-collapsed .app-brand-logo.demo {
-    width: 32px !important;
+    width: 42px !important;
     height: 32px !important;
+}
+
+.logo-full {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
 }
 
 .logo-mini {
     display: none;
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
 }
 
 .layout-menu-collapsed .logo-full {

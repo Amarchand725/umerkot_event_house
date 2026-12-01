@@ -53,7 +53,8 @@ return [
     */
 
     'url' => env('APP_URL', 'http://localhost:8000'),
-    'APP_LOGO_PATH' => 'back-office/assets/img/branding/pixarch-black-logo.png',
+    'APP_LOGO_PATH' => env('APP_LOGO_PATH', 'back-office/assets/img/branding/umerkot-events-logo.jpeg'),
+    'APP_FAVICON_PATH' => env('APP_FAVICON_PATH', 'back-office/assets/img/branding/umerkot-events-logo.jpeg'),
 
     /*
     |--------------------------------------------------------------------------

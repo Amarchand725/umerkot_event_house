@@ -34,14 +34,15 @@ class EmployeeController extends BaseModuleController
     public function index(Request $request)
     {
         $columns = [
-            'employee_display_name' => ['label' => 'Name (Designation)', 'html' => true, 'searchable' => 'name'],
+            'employee_display_name' => ['label' => 'Employee', 'html' => true, 'searchable' => 'name'],
+            'designation_name' => ['label' => 'Designation', 'searchable' => false],
             'status_name'     => ['label' => 'Status', 'html' => true, 'searchable' => false],
             'author_id'     => ['label' => 'Author', 'html' => true, 'searchable' => false],
             'created_at' => ['label' => 'Created At', 'searchable' => 'created_at'],
             'action'     => ['label' => 'Action', 'html' => true, 'searchable' => false],
         ];
 
-        $query = $this->employeeRepo->getAll()->with('compensation.designation');
+        $query = $this->employeeRepo->getAll()->with(['compensation.designation', 'avatar']);
         $total_count = $query->count();
 
         $dataTable = new \App\Services\DataTableService(
@@ -60,8 +61,14 @@ class EmployeeController extends BaseModuleController
     public function formatRow($row)
     {
         $designation = $row->compensation?->designation?->name;
-        $row->employee_display_name = e(ucfirst($row->name ?? '-'))
-            . ($designation ? ' ('.e($designation).')' : '');
+        $avatarPath = $row->avatar?->path
+            ? asset('storage/' . $row->avatar->path)
+            : asset('back-office/assets/img/avatars/default-avatar.png');
+        $row->employee_display_name = '<div class="d-flex align-items-center gap-2">'
+            . '<img src="'.e($avatarPath).'" width="36" height="36" class="rounded-circle" alt="Employee profile">'
+            . '<div class="d-flex flex-column"><span>'.e(ucfirst($row->name ?? '-')).'</span>'
+            . '<small class="text-muted">'.e($row->phone ?? '-').'</small></div></div>';
+        $row->designation_name = e($designation ?? '-');
 
         $status = $row->status?->name ?? 'de-active';
         $row->status_name = '<span class="badge rounded-pill px-3 py-2 '. badgeClass($status) .'">'
@@ -72,11 +79,17 @@ class EmployeeController extends BaseModuleController
                 ? view('back-office.partials.avatar', ['user' => $row->author])->render()
                 : '-';
 
+        $salaryHistoryAction = view('back-office.employees.partials.salary_history_action', [
+            'showUrl' => route($this->routePrefix.'.show', $row->ulid),
+            'permissionPrefix' => $this->permissionPrefix,
+        ])->render();
+
         $row->action = view('back-office.partials.actions', [
             'model'            => $row,
             'permissionPrefix' => $this->permissionPrefix,
             'routeInitialize'  => $this->routePrefix,
             'singularLabel'    => $this->singularLabel,
+            'extraActions'     => [$salaryHistoryAction],
         ])->render();
 
         return $row;
@@ -141,7 +154,11 @@ class EmployeeController extends BaseModuleController
 
     public function show(Employee $employee)
     {
-        $model = $this->employeeRepo->showModel($employee, ['compensation.designation', 'status']);
+        $model = $this->employeeRepo->showModel($employee, [
+            'compensation.designation', 'compensation.status', 'compensations.designation',
+            'compensations.status', 'status', 'avatar',
+            'cnicFront', 'cnicBack', 'refrence', 'author.avatar',
+        ]);
         return (string) view($this->pathInitialize.'.show_content', get_defined_vars());
     }
 

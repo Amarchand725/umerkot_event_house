@@ -8,6 +8,8 @@ use App\Modules\Event\Models\Event;
 use App\Modules\Order\Models\Order;
 use App\Modules\Customer\Models\Customer;
 use App\Modules\InventoryItem\Models\InventoryItem;
+use App\Modules\OrderReturn\Models\OrderReturn;
+use App\Modules\Payment\Models\Payment;
 
 class ReportController extends BaseModuleController
 {
@@ -52,7 +54,7 @@ class ReportController extends BaseModuleController
         $title = "Event";
         $query = $this->eventModel->with(['customer', 'orders']);
 
-        $this->applyDateFilter($query, $request, 'event_date');
+        $this->applyDateFilter($query, $request, 'start_date');
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -69,7 +71,7 @@ class ReportController extends BaseModuleController
             $query->where('status_id', $request->status_id);
         }
 
-        $events = $query->latest('event_date')
+        $events = $query->latest('start_date')
             ->paginate(15)
             ->withQueryString();
 
@@ -118,24 +120,25 @@ class ReportController extends BaseModuleController
     public function payments(Request $request)
     {
         $title = "Payment";
-        // Reuse the existing event-wise payment calculation.
-        $query = $this->eventModel->with([
-            'orders',
-            // Load the same payment relationships used
-            // by your existing payment summary.
-        ]);
+        $query = Payment::with(['invoice.event.customer', 'invoice.order', 'paymentMethod', 'status']);
 
-        $this->applyDateFilter($query, $request, 'event_date');
+        $this->applyDateFilter($query, $request, 'paid_at');
 
         if ($request->filled('search')) {
             $search = $request->search;
 
-            $query->whereHas('customer', function ($customer) use ($search) {
-                $customer->where('name', 'like', "%{$search}%");
+            $query->where(function ($payments) use ($search) {
+                $payments->where('payment_number', 'like', "%{$search}%")
+                    ->orWhereHas('invoice.event', function ($event) use ($search) {
+                        $event->where('event_number', 'like', "%{$search}%")
+                            ->orWhereHas('customer', function ($customer) use ($search) {
+                                $customer->where('name', 'like', "%{$search}%");
+                            });
+                    });
             });
         }
 
-        $events = $query->latest('event_date')
+        $payments = $query->latest('paid_at')
             ->paginate(15)
             ->withQueryString();
 
@@ -148,22 +151,25 @@ class ReportController extends BaseModuleController
     public function settlements(Request $request)
     {
         $title = "Settlement";
-        $query = $this->eventModel->with([
-            'orders',
-            // Add return inspection relationships here.
-        ]);
+        $query = OrderReturn::with(['event.customer', 'status', 'items']);
 
-        $this->applyDateFilter($query, $request, 'event_date');
+        $this->applyDateFilter($query, $request, 'returned_at');
 
         if ($request->filled('search')) {
             $search = $request->search;
 
-            $query->whereHas('customer', function ($customer) use ($search) {
-                $customer->where('name', 'like', "%{$search}%");
+            $query->where(function ($returns) use ($search) {
+                $returns->where('return_number', 'like', "%{$search}%")
+                    ->orWhereHas('event', function ($event) use ($search) {
+                        $event->where('event_number', 'like', "%{$search}%")
+                            ->orWhereHas('customer', function ($customer) use ($search) {
+                                $customer->where('name', 'like', "%{$search}%");
+                            });
+                    });
             });
         }
 
-        $events = $query->latest('event_date')
+        $settlements = $query->latest('returned_at')
             ->paginate(15)
             ->withQueryString();
 
@@ -175,14 +181,22 @@ class ReportController extends BaseModuleController
      */
     public function inventory(Request $request)
     {
-        $title = "Inventry";
-        $query = $this->inventoryItemModel->query();
+        $title = "Inventory";
+        $query = $this->inventoryItemModel->with(['inventoryCategory', 'unit', 'status']);
 
         if ($request->filled('search')) {
             $search = $request->search;
 
-            $query->where('name', 'like', "%{$search}%");
+            $query->where(function ($items) use ($search) {
+                $items->where('name', 'like', "%{$search}%")
+                    ->orWhere('sku', 'like', "%{$search}%")
+                    ->orWhereHas('inventoryCategory', function ($category) use ($search) {
+                        $category->where('name', 'like', "%{$search}%");
+                    });
+            });
         }
+
+        $this->applyDateFilter($query, $request, 'created_at');
 
         $items = $query->latest()
             ->paginate(15)
@@ -197,16 +211,20 @@ class ReportController extends BaseModuleController
     public function customers(Request $request)
     {
         $title = "Customer";
-        $query = $this->customerModel->with(['events']);
+        $query = $this->customerModel->with(['events', 'status']);
 
         if ($request->filled('search')) {
             $search = $request->search;
 
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%");
+                    ->orWhere('phone', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('cnic_no', 'like', "%{$search}%");
             });
         }
+
+        $this->applyDateFilter($query, $request, 'created_at');
 
         $customers = $query->latest()
             ->paginate(15)

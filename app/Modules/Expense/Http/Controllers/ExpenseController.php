@@ -40,7 +40,7 @@ class ExpenseController extends BaseModuleController
             'expense_category_id'      => ['label' => 'Category', 'html' => true, 'searchable' => false],
             'amount'     => ['label' => 'Amount', 'html' => true, 'searchable' => true],
             'reference'     => ['label' => 'Reference', 'html' => false, 'searchable' => true],
-            'expense_date'     => ['label' => 'Expense Date', 'html' => false, 'searchable' => true],
+            'expense_date_label' => ['label' => 'Expense Date', 'html' => true, 'orderable' => false, 'searchable' => 'expense_date'],
             'created_at' => ['label' => 'Created At', 'searchable' => 'created_at'],
             'action'     => ['label' => 'Action', 'html' => true, 'searchable' => false],
         ];
@@ -66,6 +66,9 @@ class ExpenseController extends BaseModuleController
         $row->event_id = $row?->event?->event_number ?? '-';
         $row->expense_category_id = $row?->expenseCategory?->name ?? '-';
         $row->amount = $row?->amount ?? 0;
+        $row->expense_date_label = $row?->expense_date
+            ? strtoupper(\Illuminate\Support\Carbon::parse($row->expense_date)->format('d M Y'))
+            : '-';
 
         $row->action = view('back-office.partials.actions', [
             'model'            => $row,

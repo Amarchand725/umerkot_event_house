@@ -20,7 +20,7 @@
     <meta name="description" content="" />
 
     <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="{{ asset('back-office') }}/assets/img/favicon/favicon.ico" />
+    <x-favicon />
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

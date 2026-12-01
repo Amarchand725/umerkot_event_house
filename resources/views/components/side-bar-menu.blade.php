@@ -6,7 +6,7 @@
         <a href="{{ route('back-office.auth.dashboard') }}" class="app-brand-link">
             <span class="app-brand-logo demo">
                 <x-application-logo class="logo-full" />
-                <x-favicon class="logo-mini" />
+                {{-- <x-application-logo class="logo-mini" /> --}}
             </span>
         </a>
 
@@ -116,14 +116,14 @@
         {{-- BOOKINGS & OPERATIONS --}}
         {{-- ===================================================== --}}
 
-@canany(['event-list', 'package-list', 'expense-list', 'order-list', 'order_return-list'])
+        @canany(['event-list', 'package-list', 'expense-list', 'order-list', 'order_return-list'])
 
             <li class="menu-header small text-uppercase">
                 <span class="menu-header-text">Operations</span>
             </li>
 
             {{-- EVENTS --}}
-            <li class="menu-item {{ request()->is('back-office/events*', 'back-office/event-categories*', 'back-office/orders*', 'back-office/order-returns*') ? 'active open' : '' }}">
+            <li class="menu-item {{ request()->is('back-office/events*', 'back-office/event-categories*', 'back-office/orders*', 'back-office/order-returns*', 'back-office/packages*', 'back-office/expenses*') ? 'active open' : '' }}">
 
                 <a href="javascript:void(0);" class="menu-link menu-toggle">
                     <i class="menu-icon tf-icons ti ti-calendar-event"></i>
@@ -467,7 +467,7 @@
                 <span class="menu-header-text">Product Management</span>
             </li>
 
-            <li class="menu-item {{ request()->is('back-office/inventory-items*', 'back-office/services*', 'back-office/packages*', 'back-office/inventory-categories*', 'back-office/units*') ? 'active open' : '' }}">
+            <li class="menu-item {{ request()->is('back-office/sliders*', 'back-office/inventory-items*', 'back-office/services*', 'back-office/packages*', 'back-office/inventory-categories*', 'back-office/units*', 'back-office/event-categories*', 'back-office/expense-categories*', 'back-office/payment-methods*') ? 'active open' : '' }}">
 
                 <a href="javascript:void(0);" class="menu-link menu-toggle">
                     <i class="menu-icon tf-icons ti ti-box"></i>

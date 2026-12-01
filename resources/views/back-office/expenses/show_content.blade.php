@@ -33,7 +33,7 @@
     <tr>
         <td class="text-nowrap fw-semibold">Expense Date</td>
         <td>
-            <div class="fw-semibold">{{ $model?->expense_date ? date('d M Y', strtotime($model->expense_date)) : '-' }}</div>
+            <div class="fw-semibold">{{ $model?->expense_date ? strtoupper(date('d M Y', strtotime($model->expense_date))) : '-' }}</div>
         </td>
     </tr>
 

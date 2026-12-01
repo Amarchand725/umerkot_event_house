@@ -47,7 +47,12 @@
                                 <td>{{ number_format($order->discount, 2) }}</td>
                                 <td>{{ number_format($order->payable_amount, 2) }}</td>
                                 <td>{{ number_format($order->security_deposit, 2) }}</td>
-                                <td>{{ $order->status->name ?? '-' }}</td>
+                                @php($status = $order->status->name ?? 'pending')
+                                <td>
+                                    <span class="badge rounded-pill px-3 py-2 {{ badgeClass($status) }}">
+                                        {{ strtoupper($status) }}
+                                    </span>
+                                </td>
                             </tr>
                         @empty
                             <tr>

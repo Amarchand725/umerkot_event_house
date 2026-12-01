@@ -8,6 +8,7 @@ use App\Modules\Event\Models\Event;
 use App\Modules\ExpenseCategory\Models\ExpenseCategory;
 use App\Modules\PaymentMethod\Models\PaymentMethod;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Carbon;
 
 class ExpenseRequest extends FormRequest
 {
@@ -26,7 +27,7 @@ class ExpenseRequest extends FormRequest
 
             'amount' => ['required', 'numeric', 'min:0'],
             'reference' => ['nullable', 'string', 'max:255'],
-            'expense_date' => ['nullable', 'date'],
+            'expense_date' => ['nullable', 'required_with:event_id', 'date'],
             'description' => ['nullable', 'string', 'max:1000'],
         ];
     }
@@ -71,5 +72,49 @@ class ExpenseRequest extends FormRequest
         }
 
         $this->merge($data);
+    }
+
+    public function withValidator($validator): void
+    {
+        $validator->after(function ($validator) {
+            if (
+                !$this->filled('event_id') ||
+                !$this->filled('expense_date') ||
+                $validator->errors()->has('event_id') ||
+                $validator->errors()->has('expense_date')
+            ) {
+                return;
+            }
+
+            $event = Event::query()->find($this->input('event_id'));
+            if (!$event || !$event->start_date || !$event->end_date) {
+                $validator->errors()->add(
+                    'expense_date',
+                    'The selected event must have both a start date and an end date before an expense can be linked.'
+                );
+                return;
+            }
+
+            $eventStart = Carbon::parse($event->start_date)->toDateString();
+            $eventEnd = Carbon::parse($event->end_date)->toDateString();
+            $expenseDate = Carbon::parse($this->input('expense_date'))->toDateString();
+
+            if ($eventStart > $eventEnd) {
+                $validator->errors()->add(
+                    'expense_date',
+                    'The selected event has an invalid date range. Correct the event dates before linking an expense.'
+                );
+            } elseif ($expenseDate < $eventStart) {
+                $validator->errors()->add(
+                    'expense_date',
+                    'The expense date must be on or after the event start date ('.$eventStart.').'
+                );
+            } elseif ($expenseDate > $eventEnd) {
+                $validator->errors()->add(
+                    'expense_date',
+                    'The expense date must be on or before the event end date ('.$eventEnd.').'
+                );
+            }
+        });
     }
 }

@@ -30,19 +30,16 @@ class EmployeeCompensationController extends BaseModuleController
     {
         $columns = [
             'employee_name' => ['label' => 'Employee', 'html' => true, 'orderable' => false, 'searchable' => 'employee.name'],
-            'joining_date' => ['label' => 'Joining Date', 'html' => true, 'orderable' => false, 'searchable' => false],
             'designation_name' => ['label' => 'Designation', 'html' => true, 'orderable' => false, 'searchable' => 'designation.name'],
-            'pay_type_label' => ['label' => 'Salary Type', 'html' => true, 'orderable' => false, 'searchable' => false],
             'salary_display' => ['label' => 'Salary / Rate', 'html' => true, 'orderable' => false, 'searchable' => false],
-            'effective_from' => ['label' => 'Effective From', 'html' => true, 'orderable' => false, 'searchable' => false],
+            'effective_from_display' => ['label' => 'Effective From', 'html' => true, 'orderable' => false, 'searchable' => false],
             'status_label' => ['label' => 'Status', 'html' => true, 'orderable' => false, 'searchable' => false],
-            'author_display' => ['label' => 'Author', 'html' => true, 'orderable' => false, 'searchable' => false],
             'created_at' => ['label' => 'Created At', 'searchable' => 'created_at'],
             'action_html' => ['label' => 'Action', 'html' => true, 'orderable' => false, 'searchable' => false],
         ];
 
         $query = $this->employeeCompensationRepo->getAll()
-            ->with(['employee', 'designation', 'status', 'author']);
+            ->with(['employee.avatar', 'designation', 'status']);
         $total_count = $query->count();
 
         $dataTable = new \App\Services\DataTableService(
@@ -60,12 +57,18 @@ class EmployeeCompensationController extends BaseModuleController
 
     public function formatRow($row)
     {
-        $row->employee_name = e($row->employee?->name ?? '-');
-        $row->joining_date = $row->employee?->joining_date
-            ? \Illuminate\Support\Carbon::parse($row->employee->joining_date)->format('d M Y')
+        $employee = $row->employee;
+        $avatarPath = $employee?->avatar?->path
+            ? asset('storage/' . $employee->avatar->path)
+            : asset('back-office/assets/img/avatars/default-avatar.png');
+        $joiningDate = $employee?->joining_date
+            ? \Illuminate\Support\Carbon::parse($employee->joining_date)->format('d M Y')
             : '-';
+        $row->employee_name = '<div class="d-flex align-items-center gap-2">'
+            . '<img src="'.e($avatarPath).'" width="36" height="36" class="rounded-circle" alt="Employee profile">'
+            . '<div class="d-flex flex-column"><span>'.e($employee?->name ?? '-').'</span>'
+            . '<small class="text-muted" title="Joining Date">'.e($joiningDate).'</small></div></div>';
         $row->designation_name = e($row->designation?->name ?? '-');
-        $row->pay_type_label = PayTypeEnum::tryFrom((string) $row->pay_type)?->label() ?? ucfirst((string) $row->pay_type);
         [$salary, $unit] = match ($row->pay_type) {
             'monthly', 'hybrid' => [$row->basic_pay, ' / month'],
             'daily' => [$row->daily_rate, ' / day'],
@@ -76,18 +79,14 @@ class EmployeeCompensationController extends BaseModuleController
         $row->salary_display = $salary !== null
             ? 'Rs. '.number_format((float) $salary, 2).$unit
             : '-';
-        $row->effective_from = $row->effective_from
-            ? \Illuminate\Support\Carbon::parse($row->effective_from)->format('d M Y')
+        $row->effective_from_display = $row->effective_from
+            ? getDateFormat($row->effective_from)
             : '-';
 
         $status = $row->status?->name ?? 'de-active';
         $row->status_label = '<span class="badge rounded-pill px-3 py-2 '. badgeClass($status) .'">'
                     . strtoupper($status) .
                     '</span>';
-
-        $row->author_display = $row->author
-                ? view('back-office.partials.avatar', ['user' => $row->author])->render()
-                : '-';
 
         $row->action_html = view('back-office.partials.actions', [
             'model'            => $row,
@@ -164,7 +163,7 @@ class EmployeeCompensationController extends BaseModuleController
 
     public function show(EmployeeCompensation $employeeCompensation)
     {
-        $model = $this->employeeCompensationRepo->showModel($employeeCompensation, ['employee', 'designation', 'status']);
+        $model = $this->employeeCompensationRepo->showModel($employeeCompensation, ['employee.avatar', 'designation', 'status']);
         return (string) view($this->pathInitialize.'.show_content', get_defined_vars());
     }
 

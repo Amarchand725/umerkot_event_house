@@ -1,9 +1,9 @@
 @php
-    $brandPath = env('APP_LOGO_PATH', 'back-office/assets/img/branding/pixarch-black-logo.png');
+    $brandPath = config('app.APP_LOGO_PATH', 'back-office/assets/img/branding/umerkot-events-logo.jpeg');
 @endphp
 
-<img 
+<img
     src="{{ asset($brandPath) }}"
-    alt="Logo"
-    width="100px"
+    alt="Umerkot Events"
+    {{ $attributes->merge(['class' => 'h-auto max-w-full object-contain']) }}
 />

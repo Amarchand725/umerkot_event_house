@@ -10,6 +10,9 @@ use Exception;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use App\Models\Status;
+use App\Modules\Employee\Models\Employee;
+use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Carbon;
 
 class EmployeeAdvanceController extends BaseModuleController
 {
@@ -26,14 +29,20 @@ class EmployeeAdvanceController extends BaseModuleController
     public function index(Request $request)
     {
         $columns = [
-            'name'      => ['label' => 'name', 'searchable' => 'name'],
-            'status'     => ['label' => 'Status', 'html' => true, 'searchable' => false],
-            'author_id'     => ['label' => 'Author', 'html' => true, 'searchable' => false],
-            'created_at' => ['label' => 'Created At', 'searchable' => 'created_at'],
-            'action'     => ['label' => 'Action', 'html' => true, 'searchable' => false],
+            'employee_display' => ['label' => 'Employee', 'html' => true, 'searchable' => 'employee.name'],
+            'advance_type_label' => ['label' => 'Type', 'searchable' => false],
+            'amount_display' => ['label' => 'Advance Amount', 'searchable' => false],
+            'installment_display' => ['label' => 'Installment', 'searchable' => false],
+            'balance_display' => ['label' => 'Balance', 'searchable' => false],
+            'advance_date_display' => ['label' => 'Advance Date', 'searchable' => false],
+            'status_display' => ['label' => 'Status', 'html' => true, 'searchable' => false],
+            'action_display' => ['label' => 'Action', 'html' => true, 'searchable' => false],
         ];
 
-        $query = $this->employeeAdvanceRepo->getAll();
+        $query = $this->employeeAdvanceRepo->getAll()
+            ->reorder('employee_advances.id', 'desc')
+            ->with(['employee.avatar', 'status'])
+            ->withSum('repayments as repaid_amount', 'amount');
         $total_count = $query->count();
 
         $dataTable = new \App\Services\DataTableService(
@@ -51,16 +60,25 @@ class EmployeeAdvanceController extends BaseModuleController
 
     public function formatRow($row)
     {
-        $status = $row->status?->name ?? 'de-active';
-        $row->status = '<span class="badge rounded-pill px-3 py-2 '. badgeClass($status) .'">'
+        $employee = $row->employee;
+        $avatarPath = $employee?->avatar?->path
+            ? asset('storage/' . $employee->avatar->path)
+            : asset('back-office/assets/img/avatars/default-avatar.png');
+        $row->employee_display = '<div class="d-flex align-items-center gap-2">'
+            . '<img src="'.e($avatarPath).'" width="36" height="36" class="rounded-circle" alt="Employee profile">'
+            . '<span>'.e($employee?->name ?? '-').'</span></div>';
+        $row->advance_type_label = $row->advance_type === 'salary_advance' ? 'Salary Advance' : ucfirst($row->advance_type ?? '-');
+        $row->amount_display = 'Rs. '.number_format((float) $row->amount, 2);
+        $row->installment_display = 'Rs. '.number_format((float) $row->installment_amount, 2);
+        $balance = max(0, (float) $row->amount - (float) ($row->repaid_amount ?? 0));
+        $row->balance_display = 'Rs. '.number_format($balance, 2);
+        $row->advance_date_display = $row->advance_date ? strtolower(Carbon::parse($row->advance_date)->format('d M Y')) : '-';
+        $status = $row->status?->name ?? 'pending';
+        $row->status_display = '<span class="badge rounded-pill px-3 py-2 '. badgeClass($status) .'">'
                     . strtoupper($status) .
                     '</span>';
 
-        $row->author_id = $row->author
-                ? view('back-office.partials.avatar', ['user' => $row->author])->render()
-                : '-';
-
-        $row->action = view('back-office.partials.actions', [
+        $row->action_display = view('back-office.partials.actions', [
             'model'            => $row,
             'permissionPrefix' => $this->permissionPrefix,
             'routeInitialize'  => $this->routePrefix,
@@ -72,6 +90,7 @@ class EmployeeAdvanceController extends BaseModuleController
 
     public function create()
     {
+        $employees = Employee::query()->where('status_id', statusId('Employee', 'active'))->orderBy('name')->get();
         return (string) view($this->pathInitialize.'.create_content', get_defined_vars());
     }
 
@@ -81,7 +100,7 @@ class EmployeeAdvanceController extends BaseModuleController
         try {
             $response = null;
             DB::transaction(function () use (&$response, $payload) {
-                $this->employeeAdvanceRepo->storeModel($payload);
+                $response = $this->employeeAdvanceRepo->storeModel($payload);
             });
             return successResponse($response, module_message('created', $this->singularLabel));
         } catch (Exception $e) {
@@ -94,8 +113,15 @@ class EmployeeAdvanceController extends BaseModuleController
 
     public function edit(EmployeeAdvance $employeeAdvance)
     {
-        $statuses = $this->status->where('model', 'EmployeeAdvance')->get();
-        $model = $this->employeeAdvanceRepo->showModel($employeeAdvance);
+        $employees = Employee::query()->orderBy('name')->get();
+        $currentStatus = strtolower($employeeAdvance->status?->name ?? 'pending');
+        $allowedStatuses = match ($currentStatus) {
+            'pending' => ['pending', 'approved', 'rejected'],
+            'approved' => ['approved', 'disbursed', 'rejected'],
+            default => [$currentStatus],
+        };
+        $statuses = $this->status->where('model', 'EmployeeAdvance')->whereIn('name', $allowedStatuses)->get();
+        $model = $this->employeeAdvanceRepo->showModel($employeeAdvance, ['employee', 'status']);
         return (string) view($this->pathInitialize.'.edit_content', get_defined_vars());
     }
 
@@ -104,8 +130,44 @@ class EmployeeAdvanceController extends BaseModuleController
         $payload = $request->validated();
         try {
             $response = null;
-            DB::transaction(function () use (&$response, $payload, $employeeAdvance) {
-                $this->employeeAdvanceRepo->updateModel($employeeAdvance, $payload);
+            DB::transaction(function () use (&$response, &$payload, $employeeAdvance) {
+                $currentStatus = strtolower($employeeAdvance->status?->name ?? 'pending');
+                $requestedStatus = isset($payload['status_id'])
+                    ? strtolower(Status::find($payload['status_id'])?->name ?? $currentStatus)
+                    : $currentStatus;
+                if (in_array($currentStatus, ['disbursed', 'settled'], true)) {
+                    $dateValue = static fn ($value) => $value ? Carbon::parse($value)->toDateString() : null;
+                    $financialFieldsChanged = (int) $payload['employee_id'] !== (int) $employeeAdvance->employee_id
+                        || $payload['advance_type'] !== $employeeAdvance->advance_type
+                        || (float) $payload['amount'] !== (float) $employeeAdvance->amount
+                        || (float) $payload['installment_amount'] !== (float) $employeeAdvance->installment_amount
+                        || $dateValue($payload['advance_date']) !== $dateValue($employeeAdvance->advance_date)
+                        || $dateValue($payload['repayment_start_date'] ?? null) !== $dateValue($employeeAdvance->repayment_start_date);
+                    if ($financialFieldsChanged) {
+                        throw ValidationException::withMessages(['amount' => 'Employee, amount, and repayment terms cannot be changed after disbursement.']);
+                    }
+                }
+                $allowedStatuses = match ($currentStatus) {
+                    'pending' => ['pending', 'approved', 'rejected'],
+                    'approved' => ['approved', 'disbursed', 'rejected'],
+                    default => [$currentStatus],
+                };
+                if (!in_array($requestedStatus, $allowedStatuses, true)) {
+                    throw ValidationException::withMessages(['status_id' => 'This advance status transition is not allowed.']);
+                }
+
+                if ($requestedStatus === 'approved' && $currentStatus !== 'approved') {
+                    $payload['approved_by'] = auth()->id();
+                    $payload['approved_at'] = now();
+                }
+                if ($requestedStatus === 'disbursed' && $currentStatus !== 'disbursed') {
+                    if ($currentStatus !== 'approved') {
+                        throw ValidationException::withMessages(['status_id' => 'Approve the advance before disbursing it.']);
+                    }
+                    $payload['disbursed_at'] = now();
+                }
+
+                $response = $this->employeeAdvanceRepo->updateModel($employeeAdvance, $payload);
             });
             return successResponse($response, module_message('updated', $this->singularLabel));
         } catch (Exception $e) {
@@ -118,7 +180,8 @@ class EmployeeAdvanceController extends BaseModuleController
 
     public function show(EmployeeAdvance $employeeAdvance)
     {
-        $model = $this->employeeAdvanceRepo->showModel($employeeAdvance);
+        $model = $this->employeeAdvanceRepo->showModel($employeeAdvance, ['employee.avatar', 'status', 'approver', 'repayments']);
+        $model->setAttribute('repaid_amount', $model->repayments->sum('amount'));
         return (string) view($this->pathInitialize.'.show_content', get_defined_vars());
     }
 

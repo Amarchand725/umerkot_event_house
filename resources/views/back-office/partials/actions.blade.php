@@ -20,27 +20,29 @@
                     type="link"
                     href="#"
                     btn-class="dropdown-item show"
-                    title="{{ module_label('show', $singularLabel) }}"
-                    label="{{ module_label('show', $singularLabel) }}"
+                    title="Show"
+                    label="Show"
+                    icon="ti ti-eye"
                     data-bs-toggle="modal"
                     data-bs-target="#details-modal"
                     :data-attributes="[
                         'data-show-url' => $model->data['url']
                     ]"
-                />
+                >Show</x-action-button>
             @else
                 <x-action-button
                     type="link"
                     href="#"
                     btn-class="dropdown-item show"
-                    title="{{ module_label('show', $singularLabel) }}"
-                    label="{{ module_label('show', $singularLabel) }}"
+                    title="Show"
+                    label="Show"
+                    icon="ti ti-eye"
                     data-bs-toggle="modal"
                     data-bs-target="#details-modal"
                     :data-attributes="[
                         'data-show-url' => route($routeInitialize.'.show', $model->ulid)
                     ]"
-                />
+                >Show</x-action-button>
             @endif
         @endcan
         @can($permissionPrefix.'-edit')
@@ -49,23 +51,25 @@
                     type="link"
                     href="{{ route($routeInitialize.'.edit', $model->ulid) }}"
                     btn-class="dropdown-item"
-                    title="{{ module_label('edit', $singularLabel) }}"
-                    label="{{ module_label('edit', $singularLabel) }}"
-                />
+                    title="Edit"
+                    label="Edit"
+                    icon="ti ti-pencil"
+                >Edit</x-action-button>
             @else
                 <x-action-button
                     type="button"
                     id="edit-btn"
                     btn-class="dropdown-item edit-btn"
-                    title="{{ module_label('edit', $singularLabel) }}"
-                    label="{{ module_label('edit', $singularLabel) }}"
+                    title="Edit"
+                    label="Edit"
+                    icon="ti ti-pencil"
                     data-bs-toggle="modal"
                     data-bs-target="#create-pop-up-modal-for-file"
                     :data-attributes="[
                         'data-url' => route($routeInitialize. '.update', $model->ulid),
                         'data-edit-url' => route($routeInitialize. '.edit', $model->ulid)
                     ]"
-                />
+                >Edit</x-action-button>
             @endif
         @endcan
         @if($permissionPrefix=='user')
@@ -74,9 +78,10 @@
                     type="link"
                     href="{{ route('impersonate', ['id' => $model->id]) }}"
                     btn-class="dropdown-item"
-                    title="{{ module_label('tooltip_impersonate', '') }}"
-                    label="{{ module_label('tooltip_impersonate', '') }}"
-                />
+                    title="Impersonate"
+                    label="Impersonate"
+                    icon="ti ti-user-check"
+                >Impersonate</x-action-button>
             @endcan
         @endif
         @can($permissionPrefix.'-delete')
@@ -84,12 +89,13 @@
                 type="link"
                 href="javascript:;"
                 btn-class="dropdown-item delete"
-                title="{{ module_label('tooltip_delete', $singularLabel) }}"
-                label="{{ module_label('tooltip_delete', $singularLabel) }}"
+                title="Delete"
+                label="Delete"
+                icon="ti ti-trash"
                 :data-attributes="[
                     'data-del-url' => route($routeInitialize.'.destroy', $model->ulid)
                 ]"
-            />
+            >Delete</x-action-button>
         @endcan
     </div>
 </div>

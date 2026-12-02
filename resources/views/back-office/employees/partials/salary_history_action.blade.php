@@ -6,6 +6,6 @@
        data-bs-target="#details-modal"
        data-show-url="{{ $showUrl }}"
        data-show-tab="#employee-salary-history-tab">
-        Salary History
+        <i class="ti ti-history me-1"></i><span>Salary History</span>
     </a>
 @endcan

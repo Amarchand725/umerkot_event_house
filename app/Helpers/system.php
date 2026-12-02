@@ -253,7 +253,7 @@ if (!function_exists('module_label')) {
                 }
                 return '';
             case 'tooltip_add':
-                return __('ui.tooltip_add', ['module' => $moduleName]);
+                return __('Add');
             case 'tooltip_refresh':
                 return __('ui.tooltip_refresh', ['module' => $moduleName]);
             case 'tooltip_edit':

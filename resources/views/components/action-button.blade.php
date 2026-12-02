@@ -19,10 +19,7 @@ $element = $type === 'link' ? 'a' : 'button';
     @endif
 >
     @if(isset($icon))
-        <i class="{{ $icon }} {{ $type === 'link' ? 'me-1' : 'fs-6' }}"></i>
-    @else
-        <span>{{ $label }}</span>
+        <i class="{{ $icon }} me-1 {{ $type === 'link' ? '' : 'fs-6' }}"></i>
     @endif
-
-    {{ $slot ?? $label }}
+    <span>{{ (string) $slot !== '' ? $slot : ($label ?? '') }}</span>
 </{{ $element }}>

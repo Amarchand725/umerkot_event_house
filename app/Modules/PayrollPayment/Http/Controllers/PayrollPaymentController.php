@@ -69,7 +69,11 @@ class PayrollPaymentController extends BaseModuleController
             ? \Illuminate\Support\Carbon::parse($row->payment_date)->format('d M Y')
             : '-';
         $row->amount_label = 'Rs. '.number_format((float) $row->amount, 2);
-        $status = $row->status?->name ?? 'de-active';
+        $status = match (strtolower($row->status?->name ?? 'unpaid')) {
+            'active' => 'paid',
+            'de-active' => 'unpaid',
+            default => strtolower($row->status?->name ?? 'unpaid'),
+        };
         $row->status_label = '<span class="badge rounded-pill px-3 py-2 '. badgeClass($status) .'">'
                     . strtoupper($status) .
                     '</span>';
@@ -223,13 +227,22 @@ class PayrollPaymentController extends BaseModuleController
 
     private function getFormData(?PayrollPayment $payment = null): array
     {
-        $activePaymentStatusId = statusId('PayrollPayment', 'active');
+        $paymentStatuses = collect(['paid', 'unpaid'])->map(function ($statusName) {
+            return Status::firstOrCreate([
+                'model' => 'PayrollPayment',
+                'name' => $statusName,
+            ]);
+        });
+        $countedStatusIds = Status::query()
+            ->where('model', 'PayrollPayment')
+            ->whereIn('name', ['paid', 'active'])
+            ->pluck('id');
         $payrollsQuery = Payroll::query()
             ->with('employee')
-            ->withSum(['payments' => function ($query) use ($activePaymentStatusId) {
-                if ($activePaymentStatusId) {
-                    $query->where(function ($activeQuery) use ($activePaymentStatusId) {
-                        $activeQuery->where('status_id', $activePaymentStatusId)
+            ->withSum(['payments' => function ($query) use ($countedStatusIds) {
+                if ($countedStatusIds->isNotEmpty()) {
+                    $query->where(function ($activeQuery) use ($countedStatusIds) {
+                        $activeQuery->whereIn('status_id', $countedStatusIds)
                             ->orWhereNull('status_id');
                     });
                 }
@@ -246,7 +259,11 @@ class PayrollPaymentController extends BaseModuleController
                 return $remaining > 0 || (int) $payment?->payroll_id === (int) $payroll->id;
             });
 
-        $statuses = $this->status->where('model', 'PayrollPayment')->get();
+        $paymentStatuses = Status::query()
+            ->where('model', 'PayrollPayment')
+            ->whereIn('name', ['paid', 'unpaid'])
+            ->orderByRaw("FIELD(name, 'paid', 'unpaid')")
+            ->get();
 
         return [
             'payrolls' => $payrolls,
@@ -254,8 +271,8 @@ class PayrollPaymentController extends BaseModuleController
                 ->where('status_id', statusId('PaymentMethod', 'active'))
                 ->orderBy('name')
                 ->get(),
-            'statuses' => $statuses,
-            'defaultPaymentStatus' => $statuses->firstWhere('name', 'active')?->ulid,
+            'paymentStatuses' => $paymentStatuses,
+            'defaultPaymentStatus' => $paymentStatuses->firstWhere('name', 'paid')?->ulid,
         ];
     }
 }

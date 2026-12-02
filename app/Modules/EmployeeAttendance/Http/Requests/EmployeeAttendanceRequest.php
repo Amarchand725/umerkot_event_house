@@ -28,15 +28,22 @@ class EmployeeAttendanceRequest extends FormRequest
 
     public function prepareForValidation()
     {
-        if ($this->has('status_id')) {
-            $this->merge([
-                'status_id' => Status::where('ulid', $this->input('status_id'))->value('id')
-            ]);
+        $this->merge([
+            'worked_hours' => $this->input('worked_hours') ?? 0,
+            'overtime_hours' => $this->input('overtime_hours') ?? 0,
+        ]);
+
+        if ($this->filled('status_id') && !is_numeric($this->input('status_id'))) {
+            $statusId = Status::where('ulid', $this->input('status_id'))->value('id');
+            if ($statusId) {
+                $this->merge(['status_id' => $statusId]);
+            }
         }
-        if ($this->has('employee_id')) {
-            $this->merge([
-                'employee_id' => Employee::where('ulid', $this->input('employee_id'))->value('id')
-            ]);
+        if ($this->filled('employee_id') && !is_numeric($this->input('employee_id'))) {
+            $employeeId = Employee::where('ulid', $this->input('employee_id'))->value('id');
+            if ($employeeId) {
+                $this->merge(['employee_id' => $employeeId]);
+            }
         }
     }
 }

@@ -94,7 +94,7 @@
             <div>
                 <img
                     id="image_preview"
-                    src="{{ $model->attachment?->path }}"
+                    src="{{ $model->attachment?->path ? asset('storage/' . $model->attachment->path) : '' }}"
                     alt="Slider Preview"
                     class="img-thumbnail"
                     style="max-width: 350px; max-height: 200px; object-fit: cover;"

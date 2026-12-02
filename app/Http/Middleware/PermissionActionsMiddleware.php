@@ -29,6 +29,8 @@ class PermissionActionsMiddleware
         'permanentlyDestroy' => 'permanent-delete',
         'forceDelete' => 'force-delete',
         'restore' => 'restore',
+        'approve' => 'edit',
+        'disapprove' => 'edit',
         'exportCsv' => 'export',
         'export' => 'export',
         'download' => 'download',

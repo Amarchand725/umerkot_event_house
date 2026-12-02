@@ -26,15 +26,15 @@ class SliderController extends BaseModuleController
     public function index(Request $request)
     {
         $columns = [
-            'image'      => ['label' => 'Image', 'html' => true, 'searchable' => false],
+            'image_display' => ['label' => 'Image', 'html' => true, 'orderable' => false, 'searchable' => false],
             'title'      => ['label' => 'Title', 'searchable' => 'title'],
-            'status'     => ['label' => 'Status', 'html' => true, 'searchable' => false],
-            'author_id'     => ['label' => 'Author', 'html' => true, 'searchable' => false],
+            'status_display' => ['label' => 'Status', 'html' => true, 'searchable' => false],
+            'author_display' => ['label' => 'Author', 'html' => true, 'searchable' => false],
             'created_at' => ['label' => 'Created At', 'searchable' => 'created_at'],
-            'action'     => ['label' => 'Action', 'html' => true, 'searchable' => false],
+            'action_display' => ['label' => 'Action', 'html' => true, 'searchable' => false],
         ];
 
-        $query = $this->sliderRepo->getAll();
+        $query = $this->sliderRepo->getAll()->with(['attachment', 'status', 'author']);
         $total_count = $query->count();
 
         $dataTable = new \App\Services\DataTableService(
@@ -53,19 +53,19 @@ class SliderController extends BaseModuleController
     public function formatRow($row)
     {
         $status = $row->status?->name ?? 'de-active';
-        $row->status = '<span class="badge rounded-pill px-3 py-2 '. badgeClass($status) .'">'
+        $row->status_display = '<span class="badge rounded-pill px-3 py-2 '. badgeClass($status) .'">'
                     . strtoupper($status) .
                     '</span>';
 
-        $row->author_id = $row->author
+        $row->author_display = $row->author
                 ? view('back-office.partials.avatar', ['user' => $row->author])->render()
                 : '-';
 
-        $row->attachment_id = $row->attachment
-                ? view('back-office.partials.attachment', ['attachment' => $row->attachment])->render()
-                : '-';
+        $row->image_display = $row->attachment?->path
+            ? '<img src="'.e(asset('storage/' . $row->attachment->path)).'" alt="Slider image" class="img-thumbnail" style="width:72px;height:48px;object-fit:cover;">'
+            : '-';
 
-        $row->action = view('back-office.partials.actions', [
+        $row->action_display = view('back-office.partials.actions', [
             'model'            => $row,
             'permissionPrefix' => $this->permissionPrefix,
             'routeInitialize'  => $this->routePrefix,
@@ -123,7 +123,7 @@ class SliderController extends BaseModuleController
 
     public function show(Slider $slider)
     {
-        $model = $this->sliderRepo->showModel($slider);
+        $model = $this->sliderRepo->showModel($slider, ['attachment', 'status', 'author']);
         return (string) view($this->pathInitialize.'.show_content', get_defined_vars());
     }
 

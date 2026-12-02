@@ -19,7 +19,7 @@
         <td>
             @if($model?->attachment)
                 <img
-                    src="{{ $model->attachment->path }}"
+                    src="{{ asset('storage/' . $model->attachment->path) }}"
                     alt="Slider Image"
                     class="img-thumbnail"
                     style="max-width: 350px; max-height: 200px; object-fit: cover;"

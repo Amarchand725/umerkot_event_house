@@ -1,12 +1,16 @@
 <table class="table table-flush-spacing">
     <tr>
+        <td class="text-nowrap fw-semibold">Event</td>
+        <td>{{ $model?->event?->eventCategory?->name ?? 'Event' }} — {{ $model?->event?->customer?->name ?? $model?->event?->event_number ?? '-' }}</td>
+    </tr>
+    <tr>
         <td class="text-nowrap fw-semibold">Order Number</td>
         <td>{{ ucfirst($model?->order_number ?? '-') }}</td>
     </tr>
     <tr>
         <td class="text-nowrap fw-semibold">Payable Amount</td>
         <td>
-            <span class="badge rounded-pill px-3 py-2 '. {{badgeClass('confirmed')}} .'">Rs.
+            <span class="badge rounded-pill px-3 py-2 {{ badgeClass('confirmed') }}">Rs.
                 {{ $model?->payable_amount ?? 0 }}
             </span>
         </td>
@@ -14,7 +18,7 @@
     <tr>
         <td class="text-nowrap fw-semibold">Paid</td>
         <td>
-            <span class="badge rounded-pill px-3 py-2 '. {{badgeClass('paid')}} .'">Rs.
+            <span class="badge rounded-pill px-3 py-2 {{ badgeClass('paid') }}">Rs.
                 {{ $model?->invoice?->payments->sum('amount') ?? 0 }}
             </span>
         </td>
@@ -23,7 +27,7 @@
     <tr>
         <td class="text-nowrap fw-semibold">Security Deposit</td>
         <td>
-            <span class="badge rounded-pill px-3 py-2 '. {{badgeClass('inspecting')}} .'">Rs.
+            <span class="badge rounded-pill px-3 py-2 {{ badgeClass('inspecting') }}">Rs.
                 {{ $model?->security_deposit ?? 0 }}
             </span>
         </td>
@@ -34,8 +38,8 @@
             @php
                 $status = $model?->status;
             @endphp
-            <span class="badge rounded-pill px-3 py-2 {{ badgeClass(strtolower($status->name)) ?? 'bg-light text-dark' }}">
-                {{ strtoupper($status->name) }}
+            <span class="badge rounded-pill px-3 py-2 {{ badgeClass(strtolower($status?->name ?? '')) ?? 'bg-light text-dark' }}">
+                {{ strtoupper($status?->name ?? '-') }}
             </span>
         </td>
     </tr>

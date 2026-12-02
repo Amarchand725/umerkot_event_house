@@ -10,6 +10,7 @@ use Exception;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use App\Models\Status;
+use App\Modules\Event\Models\Event;
 
 class OrderReturnController extends BaseModuleController
 {
@@ -26,14 +27,16 @@ class OrderReturnController extends BaseModuleController
     public function index(Request $request)
     {
         $columns = [
-            'name'      => ['label' => 'name', 'searchable' => 'name'],
-            'status'     => ['label' => 'Status', 'html' => true, 'searchable' => false],
+            'return_number' => ['label' => 'Return No', 'searchable' => 'return_number'],
+            'event_name' => ['label' => 'Event', 'html' => true, 'searchable' => false],
+            'status_name' => ['label' => 'Status', 'html' => true, 'searchable' => false],
+            'returned_at' => ['label' => 'Returned At', 'searchable' => 'returned_at'],
             'author_id'     => ['label' => 'Author', 'html' => true, 'searchable' => false],
             'created_at' => ['label' => 'Created At', 'searchable' => 'created_at'],
             'action'     => ['label' => 'Action', 'html' => true, 'searchable' => false],
         ];
 
-        $query = $this->orderReturnRepo->getAll();
+        $query = $this->orderReturnRepo->getAll()->with(['event.customer', 'event.eventCategory', 'status', 'author']);
         $total_count = $query->count();
 
         $dataTable = new \App\Services\DataTableService(
@@ -51,10 +54,16 @@ class OrderReturnController extends BaseModuleController
 
     public function formatRow($row)
     {
-        $status = $row->status?->name ?? 'de-active';
-        $row->status = '<span class="badge rounded-pill px-3 py-2 '. badgeClass($status) .'">'
+        $status = $row->status?->name ?? 'pending';
+        $row->event_name = $row->event
+            ? e($row->event->eventCategory?->name ?? 'Event') . ' <small class="text-muted d-block">' . e($row->event->customer?->name ?? $row->event->event_number) . '</small>'
+            : '-';
+        $row->status_name = '<span class="badge rounded-pill px-3 py-2 '. badgeClass($status) .'">'
                     . strtoupper($status) .
                     '</span>';
+        $row->returned_at = $row->returned_at
+            ? \Illuminate\Support\Carbon::parse($row->returned_at)->format('d M Y')
+            : '-';
 
         $row->author_id = $row->author
                 ? view('back-office.partials.avatar', ['user' => $row->author])->render()
@@ -72,6 +81,8 @@ class OrderReturnController extends BaseModuleController
 
     public function create()
     {
+        $events = Event::with(['customer', 'eventCategory'])->latest('start_date')->get();
+        $statuses = $this->status->where('model', 'OrderReturn')->get();
         return (string) view($this->pathInitialize.'.create_content', get_defined_vars());
     }
 
@@ -96,7 +107,8 @@ class OrderReturnController extends BaseModuleController
     public function edit(OrderReturn $orderReturn)
     {
         $statuses = $this->status->where('model', 'OrderReturn')->get();
-        $model = $this->orderReturnRepo->showModel($orderReturn);
+        $events = Event::with(['customer', 'eventCategory'])->latest('start_date')->get();
+        $model = $this->orderReturnRepo->showModel($orderReturn)->load(['event.customer', 'event.eventCategory']);
         return (string) view($this->pathInitialize.'.edit_content', get_defined_vars());
     }
 
@@ -119,7 +131,7 @@ class OrderReturnController extends BaseModuleController
 
     public function show(OrderReturn $orderReturn)
     {
-        $model = $this->orderReturnRepo->showModel($orderReturn);
+        $model = $this->orderReturnRepo->showModel($orderReturn)->load(['event.customer', 'event.eventCategory', 'status', 'author.avatar', 'items']);
         return (string) view($this->pathInitialize.'.show_content', get_defined_vars());
     }
 

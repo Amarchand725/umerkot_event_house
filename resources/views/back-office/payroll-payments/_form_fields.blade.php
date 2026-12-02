@@ -1,3 +1,11 @@
+@php
+    $currentPaymentStatusName = strtolower($model?->status?->name ?? 'paid');
+    $currentPaymentStatusUlid = match ($currentPaymentStatusName) {
+        'active' => $paymentStatuses->firstWhere('name', 'paid')?->ulid,
+        'de-active' => $paymentStatuses->firstWhere('name', 'unpaid')?->ulid,
+        default => $model?->status?->ulid,
+    };
+@endphp
 <div class="row g-3 mb-4">
     <div class="col-12 col-md-6">
         <label for="payroll_id" class="form-label fw-semibold">Payroll <span class="text-danger">*</span></label>
@@ -55,9 +63,9 @@
         <label for="status_id" class="form-label fw-semibold">Payment Status</label>
         <select id="status_id" name="status_id" class="form-select select2">
             <option value="">Select Status</option>
-            @foreach($statuses as $status)
+            @foreach($paymentStatuses as $status)
                 <option value="{{ $status->ulid }}"
-                    @selected(old('status_id', $model?->status?->ulid ?? $defaultPaymentStatus) == $status->ulid)>
+                    @selected(old('status_id', $currentPaymentStatusUlid ?? $defaultPaymentStatus) == $status->ulid)>
                     {{ ucfirst($status->name) }}
                 </option>
             @endforeach
@@ -84,14 +92,19 @@
         $(this).select2({ dropdownParent: $(this).parent(), width: '100%' });
     });
 
-    function updatePayrollBalance() {
+    function updatePayrollBalance(fillAmount = false) {
         const outstanding = Number($('#payroll_id option:selected').data('outstanding') || 0);
         $('#amount').attr('max', outstanding > 0 ? outstanding : null);
+        if (fillAmount) {
+            $('#amount').val(outstanding > 0 ? outstanding.toFixed(2) : '');
+        }
         $('#payroll-balance-hint').text(outstanding > 0
             ? 'Outstanding payroll balance: Rs. ' + outstanding.toFixed(2)
             : 'Select a payroll with an outstanding balance.');
     }
 
-    $('#payroll_id').on('change', updatePayrollBalance);
-    updatePayrollBalance();
+    $('#payroll_id').off('change.payrollPayment').on('change.payrollPayment', function () {
+        updatePayrollBalance(true);
+    });
+    updatePayrollBalance(false);
 </script>

@@ -1,5 +1,5 @@
-@php($money = fn ($amount) => number_format((float) $amount, 2))
 @php
+    $money = fn ($amount) => number_format((float) $amount, 2);
     $compensation = $model->employeeCompensation;
     $snapshot = $model->compensation_snapshot ?? [];
     $payType = $snapshot['pay_type'] ?? $compensation?->pay_type;
@@ -9,11 +9,23 @@
         'hourly' => [$snapshot['hourly_rate'] ?? $compensation?->hourly_rate, ' per hour'],
         default => [$snapshot['commission_rate'] ?? $compensation?->commission_rate, ' commission'],
     };
+    $employeeAvatarPath = $model->employee?->avatar?->path
+        ? asset('storage/' . $model->employee->avatar->path)
+        : asset('back-office/assets/img/avatars/default-avatar.png');
 @endphp
 <table class="table table-flush-spacing">
-    <tr><td class="text-nowrap fw-semibold">Employee</td><td>{{ $model->employee?->name ?? '-' }}</td></tr>
-    <tr><td class="text-nowrap fw-semibold">Joining Date</td><td>{{ $model->employee?->joining_date ? \Illuminate\Support\Carbon::parse($model->employee->joining_date)->format('d M Y') : '-' }}</td></tr>
-    <tr><td class="text-nowrap fw-semibold">Designation</td><td>{{ $compensation?->designation?->name ?? '-' }}</td></tr>
+    <tr>
+        <td class="text-nowrap fw-semibold">Employee</td>
+        <td>
+            <div class="d-flex align-items-center gap-2">
+                <img src="{{ $employeeAvatarPath }}" width="48" height="48" class="rounded-circle" alt="Employee profile">
+                <div class="d-flex flex-column">
+                    <span class="fw-semibold">{{ $model->employee?->name ?? '-' }}{{ $compensation?->designation?->name ? ' ('.$compensation->designation->name.')' : '' }}</span>
+                    <small class="text-muted">Joined {{ $model->employee?->joining_date ? strtolower(\Illuminate\Support\Carbon::parse($model->employee->joining_date)->format('d M Y')) : '-' }}</small>
+                </div>
+            </div>
+        </td>
+    </tr>
     <tr><td class="text-nowrap fw-semibold">Salary Type</td><td>{{ \App\Enum\PayTypeEnum::tryFrom((string) $payType)?->label() ?? ucfirst((string) $payType) }}</td></tr>
     <tr><td class="text-nowrap fw-semibold">Salary / Rate</td><td>{{ $salaryRate !== null ? 'Rs. '.$money($salaryRate).$salaryUnit : '-' }}</td></tr>
     <tr><td class="text-nowrap fw-semibold">Period</td><td>{{ $model->period_start?->format('d M Y') }} – {{ $model->period_end?->format('d M Y') }}</td></tr>

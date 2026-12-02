@@ -481,7 +481,7 @@
                             <a href="{{ route('back-office.sliders.index') }}" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-package"></i>
                                 <div class="d-flex justify-content-between w-100">
-                                    <span>{{ module_label('list', 'Inventory Items') }}</span>
+                                    <span>{{ module_label('list', 'Sliders') }}</span>
                                     <span class="badge bg-primary">{{ $sidebarCounts['sliders'] ?? 0 }}</span>
                                 </div>
                             </a>

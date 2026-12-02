@@ -2,7 +2,9 @@
 
 namespace App\Modules\OrderReturn\Http\Requests;
 
+use App\Models\Status;
 use Illuminate\Foundation\Http\FormRequest;
+use App\Modules\Event\Models\Event;
 
 class OrderReturnRequest extends FormRequest
 {
@@ -14,6 +16,7 @@ class OrderReturnRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'event_id' => ['required', 'exists:events,id'],
             'returned_at' => [
                 'required',
                 'date',
@@ -76,8 +79,7 @@ class OrderReturnRequest extends FormRequest
             // The form submits status_id, not inspection_status.
             'status_id' => [
                 'required',
-                'string',
-                'exists:statuses,ulid',
+                'exists:statuses,id',
             ],
 
             'notes' => [
@@ -111,6 +113,20 @@ class OrderReturnRequest extends FormRequest
             //     'prohibited',
             // ],
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('event_id')) {
+            $this->merge([
+                'event_id' => Event::where('ulid', $this->input('event_id'))->value('id'),
+            ]);
+        }
+        if ($this->has('status_id')) {
+            $this->merge([
+                'status_id' => Status::where('ulid', $this->input('status_id'))->value('id'),
+            ]);
+        }
     }
 
     public function withValidator($validator): void

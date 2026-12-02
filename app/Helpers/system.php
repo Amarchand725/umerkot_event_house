@@ -138,9 +138,14 @@ function badgeClass(string $status): string
         'unpaid'          => 'bg-danger text-white',
         'partial'          => 'bg-info text-white',
         'paid'           => 'bg-success text-white',
+        'unpaid'         => 'bg-warning text-dark',
         'completed'           => 'bg-success text-white',
         'active'           => 'bg-success text-white',
         'pending'          => 'bg-danger text-white',
+        'approved'         => 'bg-info text-white',
+        'rejected'         => 'bg-danger text-white',
+        'disbursed'        => 'bg-primary text-white',
+        'settled'          => 'bg-success text-white',
         'de-active'          => 'bg-danger text-white',
         'confirmed'                => 'bg-info text-white',
         'present'                => 'bg-success text-white',
@@ -150,7 +155,7 @@ function badgeClass(string $status): string
         'holiday'                => 'bg-primary text-white',
     ];
 
-    return $statusColors[strtolower($status)];
+    return $statusColors[strtolower($status)] ?? 'bg-secondary text-white';
 }
 
 function statuses(){

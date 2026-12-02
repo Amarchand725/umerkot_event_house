@@ -10,6 +10,7 @@ use Spatie\Activitylog\LogOptions;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\Status;
 use App\Models\User;
+use App\Models\Attachment;
 
 class Slider extends Model
 {
@@ -47,5 +48,10 @@ class Slider extends Model
     public function author()
     {
         return $this->belongsTo(User::class, 'author_id');
+    }
+
+    public function attachment()
+    {
+        return $this->belongsTo(Attachment::class, 'attachment_id');
     }
 }

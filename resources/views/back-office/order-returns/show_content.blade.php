@@ -1,7 +1,11 @@
 <table class="table table-flush-spacing">
     <tr>
-        <td class="text-nowrap fw-semibold">Name</td>
-        <td>{{ ucfirst($model?->name ?? '-') }}</td>
+        <td class="text-nowrap fw-semibold">Event</td>
+        <td>{{ $model?->event?->eventCategory?->name ?? 'Event' }} — {{ $model?->event?->customer?->name ?? $model?->event?->event_number ?? '-' }}</td>
+    </tr>
+    <tr>
+        <td class="text-nowrap fw-semibold">Return Number</td>
+        <td>{{ $model?->return_number ?? '-' }}</td>
     </tr>
     <tr>
         <td class="text-nowrap fw-semibold">Status</td>
@@ -9,8 +13,8 @@
             @php 
                 $status = $model?->status;
             @endphp 
-            <span class="badge rounded-pill px-3 py-2 {{ badgeClass(strtolower($status->name)) ?? 'bg-light text-dark' }}">
-                {{ strtoupper($status->name) }}
+            <span class="badge rounded-pill px-3 py-2 {{ badgeClass(strtolower($status?->name ?? '')) ?? 'bg-light text-dark' }}">
+                {{ strtoupper($status?->name ?? '-') }}
             </span>
         </td>
     </tr>

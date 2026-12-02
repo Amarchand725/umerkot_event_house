@@ -146,8 +146,8 @@ class StatusSeeder extends Seeder
             ['model' => 'Payroll', 'name' => 'cancelled'],
 
             //Payroll Payment
-            ['model' => 'PayrollPayment', 'name' => 'active'],
-            ['model' => 'PayrollPayment', 'name' => 'de-active'],
+            ['model' => 'PayrollPayment', 'name' => 'paid'],
+            ['model' => 'PayrollPayment', 'name' => 'unpaid'],
 
             //Slider
             ['model' => 'Slider', 'name' => 'active'],

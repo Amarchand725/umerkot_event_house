@@ -6,6 +6,7 @@ use App\Models\Status;
 use App\Modules\Payroll\Models\Payroll;
 use App\Modules\PaymentMethod\Models\PaymentMethod;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class PayrollPaymentRequest extends FormRequest
 {
@@ -17,7 +18,7 @@ class PayrollPaymentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'status_id' => ['nullable', 'exists:statuses,id'],
+            'status_id' => ['nullable', Rule::exists('statuses', 'id')->where('model', 'PayrollPayment')->whereIn('name', ['paid', 'unpaid'])],
             'payroll_id' => ['required', 'exists:payrolls,id'],
             'payment_method_id' => ['required', 'exists:payment_methods,id'],
             'amount' => ['required', 'numeric', 'gt:0'],
@@ -30,9 +31,13 @@ class PayrollPaymentRequest extends FormRequest
     public function prepareForValidation()
     {
         if ($this->filled('status_id') && !ctype_digit((string) $this->input('status_id'))) {
-            $this->merge([
-                'status_id' => Status::where('ulid', $this->input('status_id'))->value('id')
-            ]);
+            $statusId = Status::where('model', 'PayrollPayment')
+                ->where('ulid', $this->input('status_id'))
+                ->whereIn('name', ['paid', 'unpaid'])
+                ->value('id');
+            if ($statusId) {
+                $this->merge(['status_id' => $statusId]);
+            }
         }
 
         if ($this->filled('payroll_id') && !ctype_digit((string) $this->input('payroll_id'))) {

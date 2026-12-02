@@ -10,6 +10,7 @@ use Exception;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use App\Models\Status;
+use App\Modules\Event\Models\Event;
 
 class OrderController extends BaseModuleController
 {
@@ -27,6 +28,7 @@ class OrderController extends BaseModuleController
     {
         $columns = [
             'order_number'      => ['label' => 'Order No', 'searchable' => 'order_number'],
+            'event_name'        => ['label' => 'Event', 'html' => true, 'searchable' => false],
             'payable_amount'      => ['label' => 'Payable Amount', 'html' => true, 'searchable' => 'payable_amount'],
             'paid'      => ['label' => 'Paid', 'html' => true, 'searchable' => false],
             'status_name'     => ['label' => 'Status', 'html' => true, 'searchable' => false],
@@ -35,7 +37,7 @@ class OrderController extends BaseModuleController
             'action'     => ['label' => 'Action', 'html' => true, 'searchable' => false],
         ];
 
-        $query = $this->orderRepo->getAll();
+        $query = $this->orderRepo->getAll()->with(['event.customer', 'event.eventCategory', 'status', 'author', 'invoice.payments']);
         $total_count = $query->count();
 
         $dataTable = new \App\Services\DataTableService(
@@ -54,6 +56,9 @@ class OrderController extends BaseModuleController
     public function formatRow($row)
     {
         $statusName = $row?->status?->name ?? 'de-active';
+        $row->event_name = $row->event
+            ? e($row->event->eventCategory?->name ?? 'Event') . ' <small class="text-muted d-block">' . e($row->event->customer?->name ?? $row->event->event_number) . '</small>'
+            : '-';
         $row->status_name = '<span class="badge rounded-pill px-3 py-2 '. badgeClass($statusName) .'">'
                     . strtoupper($statusName) .
                     '</span>';
@@ -82,6 +87,7 @@ class OrderController extends BaseModuleController
 
     public function create()
     {
+        $events = Event::with(['customer', 'eventCategory'])->latest('start_date')->get();
         return (string) view($this->pathInitialize.'.create_content', get_defined_vars());
     }
 
@@ -105,7 +111,8 @@ class OrderController extends BaseModuleController
     public function edit(Order $order)
     {
         $statuses = $this->status->where('model', 'Order')->get();
-        $model = $this->orderRepo->showModel($order);
+        $events = Event::with(['customer', 'eventCategory'])->latest('start_date')->get();
+        $model = $this->orderRepo->showModel($order)->load(['event.customer', 'event.eventCategory']);
         return (string) view($this->pathInitialize.'.edit_content', get_defined_vars());
     }
 
@@ -128,7 +135,7 @@ class OrderController extends BaseModuleController
 
     public function show(Order $order)
     {
-        $model = $this->orderRepo->showModel($order);
+        $model = $this->orderRepo->showModel($order)->load(['event.customer', 'event.eventCategory', 'status', 'invoice.payments', 'author.avatar']);
         return (string) view($this->pathInitialize.'.show_content', get_defined_vars());
     }
 

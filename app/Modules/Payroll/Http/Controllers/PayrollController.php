@@ -37,7 +37,7 @@ class PayrollController extends BaseModuleController
         ];
 
         $query = $this->payrollRepo->getAll()->with([
-            'employee', 'employeeCompensation.designation', 'status', 'author',
+            'employee.avatar', 'employeeCompensation.designation', 'status', 'author',
         ]);
         $total_count = $query->count();
 
@@ -58,7 +58,14 @@ class PayrollController extends BaseModuleController
     {
         $employeeName = $row->employee?->name ?? '-';
         $designation = $row->employeeCompensation?->designation?->name;
-        $row->employee_label = e($employeeName).($designation ? ' ('.e($designation).')' : '');
+        $avatarPath = $row->employee?->avatar?->path
+            ? asset('storage/' . $row->employee->avatar->path)
+            : asset('back-office/assets/img/avatars/default-avatar.png');
+        $row->employee_label = '<div class="d-flex align-items-center gap-2">'
+            . '<img src="'.e($avatarPath).'" width="36" height="36" class="rounded-circle" alt="Employee profile">'
+            . '<div class="d-flex flex-column"><span>'.e($employeeName)
+            . ($designation ? ' ('.e($designation).')' : '')
+            . '</span></div></div>';
         $row->period_label = \Illuminate\Support\Carbon::create(
             (int) $row->year,
             (int) $row->month,
@@ -145,7 +152,7 @@ class PayrollController extends BaseModuleController
     public function show(Payroll $payroll)
     {
         $model = $this->payrollRepo->showModel($payroll, [
-            'employee', 'employeeCompensation.designation', 'items.source', 'payments.status', 'payments.paymentMethod',
+            'employee.avatar', 'employeeCompensation.designation', 'items.source', 'payments.status', 'payments.paymentMethod',
         ]);
         return (string) view($this->pathInitialize.'.show_content', get_defined_vars());
     }

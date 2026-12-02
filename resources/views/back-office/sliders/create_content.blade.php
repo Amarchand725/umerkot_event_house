@@ -2,7 +2,7 @@
 <div class="row g-3 mb-4">
 
     {{-- Title --}}
-    <div class="col-12 col-md-6">
+    <div class="col-12 col-md-12">
         <label for="title" class="form-label fw-semibold">
             Title
         </label>

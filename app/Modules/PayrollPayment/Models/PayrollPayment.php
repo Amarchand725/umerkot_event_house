@@ -26,8 +26,10 @@ class PayrollPayment extends Model
         static::creating(function ($model) {
             if (empty($model->status_id)) {
                 $model->status_id = Status::where('model', 'PayrollPayment')
-                    ->where('name', 'active')
-                    ->value('id');
+                    ->where('name', 'paid')
+                    ->value('id') ?? Status::where('model', 'PayrollPayment')
+                        ->where('name', 'active')
+                        ->value('id');
             }
         });
     }

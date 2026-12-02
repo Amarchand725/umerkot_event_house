@@ -22,7 +22,7 @@ class PayrollPaymentRepository extends BaseRepository implements PayrollPaymentC
     {
         return DB::transaction(function () use ($data) {
             $payroll = Payroll::query()->whereKey($data['payroll_id'])->lockForUpdate()->firstOrFail();
-            if ($this->isActivePayment($data['status_id'] ?? null)) {
+            if ($this->isCountedPayment($data['status_id'] ?? null)) {
                 $this->ensureWithinNetPay(
                     $payroll,
                     $this->paidAmountFor($payroll) + (float) $data['amount']
@@ -46,7 +46,7 @@ class PayrollPaymentRepository extends BaseRepository implements PayrollPaymentC
                 throw ValidationException::withMessages(['payroll_id' => 'The selected payroll is unavailable.']);
             }
 
-            if ($this->isActivePayment($data['status_id'] ?? $model->status_id)) {
+            if ($this->isCountedPayment($data['status_id'] ?? $model->status_id)) {
                 $this->ensureWithinNetPay(
                     $payroll,
                     $this->paidAmountFor($payroll, (int) $model->getKey()) + (float) $data['amount']
@@ -66,7 +66,7 @@ class PayrollPaymentRepository extends BaseRepository implements PayrollPaymentC
     {
         return DB::transaction(function () use ($model) {
             $payroll = Payroll::query()->whereKey($model->payroll_id)->lockForUpdate()->firstOrFail();
-            if ($this->isActivePayment($model->status_id)) {
+            if ($this->isCountedPayment($model->status_id)) {
                 $this->ensureWithinNetPay(
                     $payroll,
                     $this->paidAmountFor($payroll) + (float) $model->amount
@@ -142,17 +142,19 @@ class PayrollPaymentRepository extends BaseRepository implements PayrollPaymentC
     private function paidAmountFor(Payroll $payroll, ?int $exceptPaymentId = null): float
     {
         $query = PayrollPayment::query()->where('payroll_id', $payroll->id);
-        $activeStatusId = Status::query()
+        $countedStatusIds = Status::query()
             ->where('model', 'PayrollPayment')
-            ->where('name', 'active')
-            ->value('id');
+            ->whereIn('name', ['paid', 'active'])
+            ->pluck('id');
 
-        if ($activeStatusId) {
-            $query->where(function ($activeQuery) use ($activeStatusId) {
-                $activeQuery->where('status_id', $activeStatusId)
+        $query->where(function ($statusQuery) use ($countedStatusIds) {
+            if ($countedStatusIds->isNotEmpty()) {
+                $statusQuery->whereIn('status_id', $countedStatusIds)
                     ->orWhereNull('status_id');
-            });
-        }
+            } else {
+                $statusQuery->whereNull('status_id');
+            }
+        });
         if ($exceptPaymentId !== null) {
             $query->whereKeyNot($exceptPaymentId);
         }
@@ -160,13 +162,13 @@ class PayrollPaymentRepository extends BaseRepository implements PayrollPaymentC
         return (float) $query->sum('amount');
     }
 
-    private function isActivePayment(mixed $statusId): bool
+    private function isCountedPayment(mixed $statusId): bool
     {
-        $activeStatusId = Status::query()
+        $countedStatusIds = Status::query()
             ->where('model', 'PayrollPayment')
-            ->where('name', 'active')
-            ->value('id');
+            ->whereIn('name', ['paid', 'active'])
+            ->pluck('id');
 
-        return !$activeStatusId || !$statusId || (int) $statusId === (int) $activeStatusId;
+        return !$statusId || $countedStatusIds->contains((int) $statusId);
     }
 }

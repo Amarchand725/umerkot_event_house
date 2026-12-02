@@ -39,7 +39,7 @@ class EmployeeAdvanceController extends BaseModuleController
             'action_display' => ['label' => 'Action', 'html' => true, 'searchable' => false],
         ];
 
-        $query = $this->employeeAdvanceRepo->getAll()
+        $query = $this->employeeAdvanceRepo->getAll(['employee_advances.*'])
             ->reorder('employee_advances.id', 'desc')
             ->with(['employee.avatar', 'status'])
             ->withSum('repayments as repaid_amount', 'amount');
@@ -78,11 +78,21 @@ class EmployeeAdvanceController extends BaseModuleController
                     . strtoupper($status) .
                     '</span>';
 
+        $extraActions = [];
+        if (strtolower($status) === 'pending') {
+            $extraActions[] = view('back-office.employee-advances.partials.decision_actions', [
+                'model' => $row,
+                'routeInitialize' => $this->routePrefix,
+                'permissionPrefix' => $this->permissionPrefix,
+            ])->render();
+        }
+
         $row->action_display = view('back-office.partials.actions', [
             'model'            => $row,
             'permissionPrefix' => $this->permissionPrefix,
             'routeInitialize'  => $this->routePrefix,
             'singularLabel'    => $this->singularLabel,
+            'extraActions'     => $extraActions,
         ])->render();
 
         return $row;
@@ -183,6 +193,49 @@ class EmployeeAdvanceController extends BaseModuleController
         $model = $this->employeeAdvanceRepo->showModel($employeeAdvance, ['employee.avatar', 'status', 'approver', 'repayments']);
         $model->setAttribute('repaid_amount', $model->repayments->sum('amount'));
         return (string) view($this->pathInitialize.'.show_content', get_defined_vars());
+    }
+
+    public function approve(EmployeeAdvance $employeeAdvance)
+    {
+        return $this->decide($employeeAdvance, 'approved');
+    }
+
+    public function disapprove(EmployeeAdvance $employeeAdvance)
+    {
+        return $this->decide($employeeAdvance, 'rejected');
+    }
+
+    private function decide(EmployeeAdvance $employeeAdvance, string $decision)
+    {
+        return DB::transaction(function () use ($employeeAdvance, $decision) {
+            $advance = EmployeeAdvance::query()->lockForUpdate()->findOrFail($employeeAdvance->id);
+            if (strtolower($advance->status?->name ?? '') !== 'pending') {
+                return response()->json([
+                    'status' => false,
+                    'error' => 'Only pending advance requests can be approved or disapproved.',
+                ], 422);
+            }
+
+            $statusId = Status::where('model', 'EmployeeAdvance')->where('name', $decision)->value('id');
+            if (!$statusId) {
+                return response()->json([
+                    'status' => false,
+                    'error' => 'The requested advance status is not configured.',
+                ], 422);
+            }
+
+            $advance->status_id = $statusId;
+            if ($decision === 'approved') {
+                $advance->approved_by = auth()->id();
+                $advance->approved_at = now();
+            }
+            $advance->save();
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Advance request '.($decision === 'approved' ? 'approved.' : 'disapproved.'),
+            ]);
+        });
     }
 
     public function destroy(EmployeeAdvance $employeeAdvance)

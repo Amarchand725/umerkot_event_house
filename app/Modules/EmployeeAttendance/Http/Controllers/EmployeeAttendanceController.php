@@ -98,7 +98,7 @@ class EmployeeAttendanceController extends BaseModuleController
         try {
             $response = null;
             DB::transaction(function () use (&$response, $payload) {
-                $this->employeeAttendanceRepo->storeModel($payload);
+                $response = $this->employeeAttendanceRepo->storeModel($payload);
             });
             return successResponse($response, module_message('created', $this->singularLabel));
         } catch (Exception $e) {
@@ -126,7 +126,7 @@ class EmployeeAttendanceController extends BaseModuleController
         try {
             $response = null;
             DB::transaction(function () use (&$response, $payload, $employeeAttendance) {
-                $this->employeeAttendanceRepo->updateModel($employeeAttendance, $payload);
+                $response = $this->employeeAttendanceRepo->updateModel($employeeAttendance, $payload);
             });
             return successResponse($response, module_message('updated', $this->singularLabel));
         } catch (Exception $e) {

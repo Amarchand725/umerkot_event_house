@@ -155,6 +155,54 @@ $(document).on('click', '.delete', function () {
     })
 });
 
+$(document).on('click', '.advance-request-decision', function (event) {
+    event.preventDefault();
+    const button = $(this);
+    const decision = button.attr('data-decision');
+    const approve = decision === 'approve';
+
+    Swal.fire({
+        title: approve ? 'Approve advance request?' : 'Disapprove advance request?',
+        text: approve
+            ? 'The approved request can then be disbursed for payroll repayment.'
+            : 'The request will be marked as rejected.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: approve ? 'Approve' : 'Disapprove',
+        confirmButtonColor: approve ? '#28a745' : '#d33',
+    }).then((result) => {
+        if (!result.isConfirmed) return;
+
+        $.ajaxSetup({
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') }
+        });
+        $.ajax({
+            url: button.attr('data-url'),
+            type: 'POST',
+            success: function (response) {
+                if (response.status) {
+                    Swal.fire({
+                        title: 'Done',
+                        text: response.message,
+                        icon: 'success',
+                        timer: 1200,
+                        showConfirmButton: false,
+                    });
+                    if ($.fn.DataTable.isDataTable('.data_table')) {
+                        $('.data_table').DataTable().ajax.reload(null, false);
+                    }
+                } else {
+                    Swal.fire('Error', response.error || 'Could not update the advance request.', 'error');
+                }
+            },
+            error: function (xhr) {
+                const message = xhr.responseJSON?.error || 'Could not update the advance request.';
+                Swal.fire('Error', message, 'error');
+            }
+        });
+    });
+});
+
 $("form.submitBtnWithFileUpload").on('submit', function (e) {
     e.preventDefault();
     var thi = $(this);

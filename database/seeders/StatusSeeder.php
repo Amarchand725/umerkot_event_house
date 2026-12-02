@@ -160,6 +160,13 @@ class StatusSeeder extends Seeder
             //Frequently asked questions
             ['model' => 'FrequentlyAskedQuestion', 'name' => 'active'],
             ['model' => 'FrequentlyAskedQuestion', 'name' => 'de-active'],
+
+            //Blog
+            ['model' => 'Blog', 'name' => 'draft'],
+            ['model' => 'Blog', 'name' => 'pending review'],
+            ['model' => 'Blog', 'name' => 'scheduled'],
+            ['model' => 'Blog', 'name' => 'published'],
+            ['model' => 'Blog', 'name' => 'archived'],
         ];
 
         foreach ($data as $item) {

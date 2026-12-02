@@ -448,13 +448,63 @@
 
 
         {{-- ===================================================== --}}
+        {{-- WEBSITE --}}
+        {{-- ===================================================== --}}
+
+        @canany(['slider-list', 'service-list', 'blog-list'])
+            <li class="menu-header small text-uppercase">
+                <span class="menu-header-text">Website Management</span>
+            </li>
+
+            <li class="menu-item {{ request()->is('back-office/sliders*', 'back-office/services*', 'back-office/blogs*') ? 'active open' : '' }}">
+                <a href="javascript:void(0);" class="menu-link menu-toggle">
+                    <i class="menu-icon tf-icons ti ti-globe"></i>
+                    <div>Website</div>
+                </a>
+                <ul class="menu-sub">
+                    @can('slider-list')
+                        <li class="menu-item {{ request()->is('back-office/sliders*') ? 'active' : '' }}">
+                            <a href="{{ route('back-office.sliders.index') }}" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-photo"></i>
+                                <div class="d-flex justify-content-between w-100">
+                                    <span>{{ module_label('list', 'Sliders') }}</span>
+                                    <span class="badge bg-primary">{{ $sidebarCounts['sliders'] ?? 0 }}</span>
+                                </div>
+                            </a>
+                        </li>
+                    @endcan
+                    @can('service-list')
+                        <li class="menu-item {{ request()->is('back-office/services*') ? 'active' : '' }}">
+                            <a href="{{ route('back-office.services.index') }}" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-tool"></i>
+                                <div class="d-flex justify-content-between w-100">
+                                    <span>{{ module_label('list', 'Services') }}</span>
+                                    <span class="badge bg-primary">{{ $sidebarCounts['services'] ?? 0 }}</span>
+                                </div>
+                            </a>
+                        </li>
+                    @endcan
+                    @can('blog-list')
+                        <li class="menu-item {{ request()->is('back-office/blogs*') ? 'active' : '' }}">
+                            <a href="{{ route('back-office.blogs.index') }}" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-article"></i>
+                                <div class="d-flex justify-content-between w-100">
+                                    <span>{{ module_label('list', 'Blogs') }}</span>
+                                    <span class="badge bg-primary">{{ $sidebarCounts['blogs'] ?? 0 }}</span>
+                                </div>
+                            </a>
+                        </li>
+                    @endcan
+                </ul>
+            </li>
+        @endcanany
+
+        {{-- ===================================================== --}}
         {{-- PRODUCT MANAGEMENT --}}
         {{-- ===================================================== --}}
 
         @canany([
-            'slider-list',
             'inventory_item-list',
-            'service-list',
             'package-list',
             'inventory_category-list',
             'unit-list',
@@ -467,7 +517,7 @@
                 <span class="menu-header-text">Product Management</span>
             </li>
 
-            <li class="menu-item {{ request()->is('back-office/sliders*', 'back-office/inventory-items*', 'back-office/services*', 'back-office/packages*', 'back-office/inventory-categories*', 'back-office/units*', 'back-office/event-categories*', 'back-office/expense-categories*', 'back-office/payment-methods*') ? 'active open' : '' }}">
+            <li class="menu-item {{ request()->is('back-office/inventory-items*', 'back-office/packages*', 'back-office/inventory-categories*', 'back-office/units*', 'back-office/event-categories*', 'back-office/expense-categories*', 'back-office/payment-methods*') ? 'active open' : '' }}">
 
                 <a href="javascript:void(0);" class="menu-link menu-toggle">
                     <i class="menu-icon tf-icons ti ti-box"></i>
@@ -476,18 +526,6 @@
 
                 <ul class="menu-sub">
 
-                    @can('slider-list')
-                        <li class="menu-item {{ request()->is('back-office/sliders*') ? 'active' : '' }}">
-                            <a href="{{ route('back-office.sliders.index') }}" class="menu-link">
-                                <i class="menu-icon tf-icons ti ti-package"></i>
-                                <div class="d-flex justify-content-between w-100">
-                                    <span>{{ module_label('list', 'Sliders') }}</span>
-                                    <span class="badge bg-primary">{{ $sidebarCounts['sliders'] ?? 0 }}</span>
-                                </div>
-                            </a>
-                        </li>
-                    @endcan
-
                     @can('inventory_item-list')
                         <li class="menu-item {{ request()->is('back-office/inventory-items*') ? 'active' : '' }}">
                             <a href="{{ route('back-office.inventory-items.index') }}" class="menu-link">
@@ -495,18 +533,6 @@
                                 <div class="d-flex justify-content-between w-100">
                                     <span>{{ module_label('list', 'Inventory Items') }}</span>
                                     <span class="badge bg-primary">{{ $sidebarCounts['inventory_items'] ?? 0 }}</span>
-                                </div>
-                            </a>
-                        </li>
-                    @endcan
-
-                    @can('service-list')
-                        <li class="menu-item {{ request()->is('back-office/services*') ? 'active' : '' }}">
-                            <a href="{{ route('back-office.services.index') }}" class="menu-link">
-                                <i class="menu-icon tf-icons ti ti-tool"></i>
-                                <div class="d-flex justify-content-between w-100">
-                                    <span>{{ module_label('list', 'Services') }}</span>
-                                    <span class="badge bg-primary">{{ $sidebarCounts['services'] ?? 0 }}</span>
                                 </div>
                             </a>
                         </li>

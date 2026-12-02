@@ -68,6 +68,32 @@
 
             initializeDataTable(pageUrl, columns);
 
+            $(document).on('change', '#attachments', function () {
+                const files = Array.from(this.files || []);
+                const preview = $('#blog-image-preview');
+                const previewList = $('#blog-image-preview-list');
+
+                previewList.empty();
+
+                files.forEach(function (file) {
+                    if (!file.type.startsWith('image/')) {
+                        return;
+                    }
+
+                    const reader = new FileReader();
+                    reader.onload = function (event) {
+                        $('<img>', {
+                            src: event.target.result,
+                            alt: 'Selected blog image',
+                            class: 'img-thumbnail'
+                        }).css({ maxWidth: '180px', maxHeight: '140px', objectFit: 'cover' }).appendTo(previewList);
+                    };
+                    reader.readAsDataURL(file);
+                });
+
+                preview.toggle(files.some(file => file.type.startsWith('image/')));
+            });
+
             $('#refresh-record').on('click', function(){
                 $('.data_table').DataTable().ajax.reload();
             });

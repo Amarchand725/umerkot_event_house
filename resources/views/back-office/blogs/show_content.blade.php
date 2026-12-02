@@ -1,40 +1,53 @@
 <table class="table table-flush-spacing">
     <tr>
-        <td class="text-nowrap fw-semibold">Name</td>
-        <td>{{ ucfirst($model?->name ?? '-') }}</td>
+        <td class="text-nowrap fw-semibold">Title</td>
+        <td>{{ $model?->title ?? '-' }}</td>
+    </tr>
+    <tr>
+        <td class="text-nowrap fw-semibold">Description</td>
+        <td class="text-break">{!! nl2br(e($model?->description ?? '-')) !!}</td>
+    </tr>
+    <tr>
+        <td class="text-nowrap fw-semibold">Blog Image</td>
+        <td>
+            @if ($model?->attachment?->path)
+                <img src="{{ asset('storage/' . $model->attachment->path) }}" alt="Blog image" class="img-thumbnail" style="max-width: 350px; max-height: 220px; object-fit: cover;">
+            @else
+                -
+            @endif
+        </td>
     </tr>
     <tr>
         <td class="text-nowrap fw-semibold">Status</td>
         <td>
-            @php 
-                $status = $model?->status;
-            @endphp 
-            <span class="badge rounded-pill px-3 py-2 {{ badgeClass(strtolower($status->name)) ?? 'bg-light text-dark' }}">
-                {{ strtoupper($status->name) }}
-            </span>
+            @if ($status = $model?->status)
+                <span class="badge rounded-pill px-3 py-2 {{ badgeClass(strtolower($status->name)) }}">{{ strtoupper($status->name) }}</span>
+            @else
+                -
+            @endif
         </td>
     </tr>
-    @if($author = $model->author)
-    <tr>
-        <td class="text-nowrap fw-semibold">Author</td>
-        <td>
-            @php
-                $avatarPath = optional($author->avatar)->path
+    @if ($author = $model?->author)
+        <tr>
+            <td class="text-nowrap fw-semibold">Author</td>
+            <td>
+                @php
+                    $avatarPath = optional($author->avatar)->path
                         ? asset('storage/' . $author->avatar->path)
                         : asset('back-office/assets/img/avatars/default-avatar.png');
-            @endphp
-            <div class="d-flex align-items-center gap-2">
-                <img src="{{ $avatarPath }}" width="36" height="36" class="rounded-circle" alt="Avatar">
-                <div class="d-flex flex-column">
-                    <span class="fw-bold">{{ $author->name ?? '-' }}</span>
-                    <small class="text-muted">{{ $author->email ?? '-' }}</small>
+                @endphp
+                <div class="d-flex align-items-center gap-2">
+                    <img src="{{ $avatarPath }}" width="36" height="36" class="rounded-circle" alt="Avatar">
+                    <div class="d-flex flex-column">
+                        <span class="fw-bold">{{ $author->name ?? '-' }}</span>
+                        <small class="text-muted">{{ $author->email ?? '-' }}</small>
+                    </div>
                 </div>
-            </div>
-        </td>
-    </tr>
+            </td>
+        </tr>
     @endif
     <tr>
         <td class="text-nowrap fw-semibold">Created At</td>
-        <td>{{ $model->created_at ? $model->created_at->format('d, M Y | h:i A') : '-' }}</td>
+        <td>{{ $model?->created_at?->format('d M Y | h:i A') ?? '-' }}</td>
     </tr>
 </table>

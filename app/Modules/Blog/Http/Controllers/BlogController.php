@@ -26,14 +26,15 @@ class BlogController extends BaseModuleController
     public function index(Request $request)
     {
         $columns = [
-            'name'      => ['label' => 'name', 'searchable' => 'name'],
-            'status'     => ['label' => 'Status', 'html' => true, 'searchable' => false],
-            'author_id'     => ['label' => 'Author', 'html' => true, 'searchable' => false],
+            'image_display' => ['label' => 'Image', 'html' => true, 'orderable' => false, 'searchable' => false],
+            'title'      => ['label' => 'Title', 'searchable' => 'title'],
+            'status_display'     => ['label' => 'Status', 'html' => true, 'searchable' => false],
+            'author_display'     => ['label' => 'Author', 'html' => true, 'searchable' => false],
             'created_at' => ['label' => 'Created At', 'searchable' => 'created_at'],
             'action'     => ['label' => 'Action', 'html' => true, 'searchable' => false],
         ];
 
-        $query = $this->blogRepo->getAll();
+        $query = $this->blogRepo->getAll()->with(['status', 'author', 'attachment']);
         $total_count = $query->count();
 
         $dataTable = new \App\Services\DataTableService(
@@ -52,13 +53,17 @@ class BlogController extends BaseModuleController
     public function formatRow($row)
     {
         $status = $row->status?->name ?? 'de-active';
-        $row->status = '<span class="badge rounded-pill px-3 py-2 '. badgeClass($status) .'">'
+        $row->status_display = '<span class="badge rounded-pill px-3 py-2 '. badgeClass($status) .'">'
                     . strtoupper($status) .
                     '</span>';
 
-        $row->author_id = $row->author
+        $row->author_display = $row->author
                 ? view('back-office.partials.avatar', ['user' => $row->author])->render()
                 : '-';
+
+        $row->image_display = $row->attachment?->path
+            ? '<img src="'.e(asset('storage/' . $row->attachment->path)).'" alt="Blog image" class="img-thumbnail" style="width:72px;height:48px;object-fit:cover;">'
+            : '-';
 
         $row->action = view('back-office.partials.actions', [
             'model'            => $row,
@@ -72,6 +77,7 @@ class BlogController extends BaseModuleController
 
     public function create()
     {
+        $statuses = $this->blogStatuses();
         return (string) view($this->pathInitialize.'.create_content', get_defined_vars());
     }
 
@@ -94,9 +100,19 @@ class BlogController extends BaseModuleController
 
     public function edit(Blog $blog)
     {
-        $statuses = $this->status->where('model', 'Blog')->get();
-        $model = $this->blogRepo->showModel($blog);
+        $statuses = $this->blogStatuses();
+        $model = $this->blogRepo->showModel($blog, ['status', 'attachment']);
         return (string) view($this->pathInitialize.'.edit_content', get_defined_vars());
+    }
+
+    private function blogStatuses()
+    {
+        $statusOrder = ['draft', 'pending review', 'scheduled', 'published', 'archived'];
+
+        return $this->status->where('model', 'Blog')
+            ->get()
+            ->sortBy(fn ($status) => array_search(strtolower($status->name), $statusOrder, true) ?: 0)
+            ->values();
     }
 
     public function update(BlogRequest $request, Blog $blog)
@@ -118,7 +134,7 @@ class BlogController extends BaseModuleController
 
     public function show(Blog $blog)
     {
-        $model = $this->blogRepo->showModel($blog);
+        $model = $this->blogRepo->showModel($blog, ['status', 'author.avatar', 'attachment']);
         return (string) view($this->pathInitialize.'.show_content', get_defined_vars());
     }
 

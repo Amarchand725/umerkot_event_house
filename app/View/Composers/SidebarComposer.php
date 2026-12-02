@@ -26,6 +26,7 @@ use App\Modules\OrderReturn\Models\OrderReturn;
 use App\Modules\Payroll\Models\Payroll;
 use App\Modules\PayrollPayment\Models\PayrollPayment;
 use App\Modules\Slider\Models\Slider;
+use App\Modules\Blog\Models\Blog;
 use Illuminate\View\View;
 
 class SidebarComposer
@@ -59,6 +60,7 @@ class SidebarComposer
             'units'         => Unit::count(),
             'inventory_categories' => InventoryCategory::count(),
             'sliders' => Slider::count(),
+            'blogs' => Blog::count(),
             'inventory_items' => InventoryItem::count(),
             'event_categories' => EventCategory::count(),
             'payment_methods' => PaymentMethod::count(),

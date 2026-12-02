@@ -16,11 +16,11 @@ class BlogRequest extends FormRequest
     {
         return [
             'status_id' => ['nullable', 'exists:statuses,id'],
-            'title' => ['nullable', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:255'],
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:10000'],
 
             'attachments' => ['nullable', 'array'],
-            'attachments.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'attachments.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ];
     }
 

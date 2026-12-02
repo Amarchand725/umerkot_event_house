@@ -10,6 +10,7 @@ use Spatie\Activitylog\LogOptions;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\Status;
 use App\Models\User;
+use App\Models\Attachment;
 
 class Blog extends Model
 {
@@ -22,7 +23,7 @@ class Blog extends Model
         static::creating(function ($model) {
             if (empty($model->status_id)) {
                 $model->status_id = Status::where('model', 'Blog')
-                    ->where('name', 'active')
+                    ->where('name', 'draft')
                     ->value('id');
             }
         });
@@ -47,5 +48,10 @@ class Blog extends Model
     public function author()
     {
         return $this->belongsTo(User::class, 'author_id');
+    }
+
+    public function attachment()
+    {
+        return $this->belongsTo(Attachment::class, 'attachment_id');
     }
 }

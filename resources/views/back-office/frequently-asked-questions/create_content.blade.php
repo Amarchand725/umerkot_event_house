@@ -31,6 +31,19 @@
         <span id="answer_error" class="text-danger error">{{ $errors->first('answer') }}</span>
     </div>
 
+    <div class="col-12 col-md-6">
+        <label for="status_id" class="form-label fw-semibold">Status</label>
+        <select id="status_id" name="status_id" class="form-select form-select-lg">
+            <option value="">Use default status</option>
+            @foreach($statuses as $status)
+                <option value="{{ $status->ulid }}" @selected(old('status_id') == $status->ulid)>
+                    {{ ucfirst($status->name) }}
+                </option>
+            @endforeach
+        </select>
+        <span id="status_id_error" class="text-danger error">{{ $errors->first('status_id') }}</span>
+    </div>
+
 </div>
 
 <script>

@@ -16,8 +16,8 @@ class FrequentlyAskedQuestionRequest extends FormRequest
     {
         return [
             'status_id' => ['nullable', 'exists:statuses,id'],
-            'question' => ['nullable'],
-            'answer' => ['nullable'],
+            'question' => ['required', 'string', 'max:5000'],
+            'answer' => ['required', 'string', 'max:20000'],
         ];
     }
 

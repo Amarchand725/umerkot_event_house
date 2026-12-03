@@ -451,7 +451,7 @@
         {{-- WEBSITE --}}
         {{-- ===================================================== --}}
 
-        @canany(['slider-list', 'service-list', 'blog-list'])
+        @canany(['slider-list', 'service-list', 'blog-list', 'frequently_asked_question-list'])
             <li class="menu-header small text-uppercase">
                 <span class="menu-header-text">Website Management</span>
             </li>
@@ -491,6 +491,17 @@
                                 <div class="d-flex justify-content-between w-100">
                                     <span>{{ module_label('list', 'Blogs') }}</span>
                                     <span class="badge bg-primary">{{ $sidebarCounts['blogs'] ?? 0 }}</span>
+                                </div>
+                            </a>
+                        </li>
+                    @endcan
+                    @can('frequently_asked_question-list')
+                        <li class="menu-item {{ request()->is('back-office/frequently-asked-questions*') ? 'active' : '' }}">
+                            <a href="{{ route('back-office.frequently-asked-questions.index') }}" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-help"></i>
+                                <div class="d-flex justify-content-between w-100">
+                                    <span>{{ module_label('list', 'Frequently Asked Questions') }}</span>
+                                    <span class="badge bg-primary">{{ $sidebarCounts['frequently_asked_questions'] ?? 0 }}</span>
                                 </div>
                             </a>
                         </li>

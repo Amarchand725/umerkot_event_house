@@ -33,7 +33,7 @@ class FrequentlyAskedQuestionController extends BaseModuleController
             'action'     => ['label' => 'Action', 'html' => true, 'searchable' => false],
         ];
 
-        $query = $this->frequentlyAskedQuestionRepo->getAll();
+        $query = $this->frequentlyAskedQuestionRepo->getAll()->with(['status', 'author']);
         $total_count = $query->count();
 
         $dataTable = new \App\Services\DataTableService(
@@ -72,6 +72,7 @@ class FrequentlyAskedQuestionController extends BaseModuleController
 
     public function create()
     {
+        $statuses = $this->status->where('model', 'FrequentlyAskedQuestion')->get();
         return (string) view($this->pathInitialize.'.create_content', get_defined_vars());
     }
 
@@ -95,7 +96,7 @@ class FrequentlyAskedQuestionController extends BaseModuleController
     public function edit(FrequentlyAskedQuestion $frequentlyAskedQuestion)
     {
         $statuses = $this->status->where('model', 'FrequentlyAskedQuestion')->get();
-        $model = $this->frequentlyAskedQuestionRepo->showModel($frequentlyAskedQuestion);
+        $model = $this->frequentlyAskedQuestionRepo->showModel($frequentlyAskedQuestion, ['status', 'author.avatar']);
         return (string) view($this->pathInitialize.'.edit_content', get_defined_vars());
     }
 
@@ -118,7 +119,7 @@ class FrequentlyAskedQuestionController extends BaseModuleController
 
     public function show(FrequentlyAskedQuestion $frequentlyAskedQuestion)
     {
-        $model = $this->frequentlyAskedQuestionRepo->showModel($frequentlyAskedQuestion);
+        $model = $this->frequentlyAskedQuestionRepo->showModel($frequentlyAskedQuestion, ['status', 'author.avatar']);
         return (string) view($this->pathInitialize.'.show_content', get_defined_vars());
     }
 
@@ -186,7 +187,7 @@ class FrequentlyAskedQuestionController extends BaseModuleController
     {
         try {
             $this->frequentlyAskedQuestionRepo->bulkDelete();
-            return redirect()->route('back-office.frequently_asked_questions.index')->with('success', value: module_message('bulk-deleted', $this->singularLabel));
+            return redirect()->route('back-office.frequently-asked-questions.index')->with('success', value: module_message('bulk-deleted', $this->singularLabel));
         } catch (Exception $e) {
             return back()->withErrors(['error' => $e->getMessage()]);
         }
@@ -196,7 +197,7 @@ class FrequentlyAskedQuestionController extends BaseModuleController
     {
         try {
             $this->frequentlyAskedQuestionRepo->bulkRestore();
-            return redirect()->route('back-office.frequently_asked_questions.index')->with('success', module_message('bulk-restored', $this->singularLabel));
+            return redirect()->route('back-office.frequently-asked-questions.index')->with('success', module_message('bulk-restored', $this->singularLabel));
         } catch (Exception $e) {
             return back()->withErrors(['error' => $e->getMessage()]);
         }

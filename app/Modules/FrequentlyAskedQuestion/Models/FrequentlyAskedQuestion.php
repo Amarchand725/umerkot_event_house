@@ -15,7 +15,7 @@ class FrequentlyAskedQuestion extends Model
 {
     use SoftDeletes, LogsActivity, ModelTrait, HasFactory;
 
-    protected $fillable = ['name', 'status_id'];
+    protected $fillable = ['question', 'answer', 'status_id'];
 
     protected static function booted()
     {

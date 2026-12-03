@@ -26,14 +26,15 @@ class GalleryController extends BaseModuleController
     public function index(Request $request)
     {
         $columns = [
+            'images_display' => ['label' => 'Images', 'html' => true, 'orderable' => false, 'searchable' => false],
             'title'      => ['label' => 'title', 'searchable' => 'title'],
-            'status'     => ['label' => 'Status', 'html' => true, 'searchable' => false],
+            'status_display' => ['label' => 'Status', 'html' => true, 'searchable' => false],
             'author_id'     => ['label' => 'Author', 'html' => true, 'searchable' => false],
             'created_at' => ['label' => 'Created At', 'searchable' => 'created_at'],
             'action'     => ['label' => 'Action', 'html' => true, 'searchable' => false],
         ];
 
-        $query = $this->galleryRepo->getAll();
+        $query = $this->galleryRepo->getAll()->with(['attachments', 'status', 'author']);
         $total_count = $query->count();
 
         $dataTable = new \App\Services\DataTableService(
@@ -51,14 +52,19 @@ class GalleryController extends BaseModuleController
 
     public function formatRow($row)
     {
-        $status = $row->status?->name ?? 'de-active';
-        $row->status = '<span class="badge rounded-pill px-3 py-2 '. badgeClass($status) .'">'
+        $status = $row->status?->name ?? 'draft';
+        $row->status_display = '<span class="badge rounded-pill px-3 py-2 '. badgeClass($status) .'">'
                     . strtoupper($status) .
                     '</span>';
 
         $row->author_id = $row->author
                 ? view('back-office.partials.avatar', ['user' => $row->author])->render()
                 : '-';
+
+        $firstImage = $row->attachments->first();
+        $row->images_display = $firstImage
+            ? '<img src="'.e(asset('storage/' . $firstImage->path)).'" alt="Gallery image" class="img-thumbnail" style="width:72px;height:48px;object-fit:cover;">'
+            : '-';
 
         $row->action = view('back-office.partials.actions', [
             'model'            => $row,
@@ -72,6 +78,8 @@ class GalleryController extends BaseModuleController
 
     public function create()
     {
+        $events = \App\Modules\Event\Models\Event::with(['customer', 'eventCategory'])->latest('start_date')->get();
+        $statuses = $this->status->where('model', 'Gallery')->get();
         return (string) view($this->pathInitialize.'.create_content', get_defined_vars());
     }
 
@@ -95,7 +103,8 @@ class GalleryController extends BaseModuleController
     public function edit(Gallery $gallery)
     {
         $statuses = $this->status->where('model', 'Gallery')->get();
-        $model = $this->galleryRepo->showModel($gallery);
+        $events = \App\Modules\Event\Models\Event::with(['customer', 'eventCategory'])->latest('start_date')->get();
+        $model = $this->galleryRepo->showModel($gallery, ['event', 'status', 'attachments']);
         return (string) view($this->pathInitialize.'.edit_content', get_defined_vars());
     }
 
@@ -118,7 +127,7 @@ class GalleryController extends BaseModuleController
 
     public function show(Gallery $gallery)
     {
-        $model = $this->galleryRepo->showModel($gallery);
+        $model = $this->galleryRepo->showModel($gallery, ['event', 'status', 'author.avatar', 'attachments']);
         return (string) view($this->pathInitialize.'.show_content', get_defined_vars());
     }
 

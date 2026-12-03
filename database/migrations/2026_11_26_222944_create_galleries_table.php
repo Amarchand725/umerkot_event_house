@@ -13,7 +13,6 @@ return new class extends Migration {
             $table->foreignId('author_id')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('status_id')->nullable()->constrained('statuses')->nullOnDelete();
             $table->foreignId('event_id')->nullable()->constrained('events')->nullOnDelete();
-            $table->foreignId('attachment_id')->nullable()->constrained('attachments')->nullOnDelete();
             $table->string('title')->nullable();
             $table->string('description')->nullable();
             $table->softDeletes();

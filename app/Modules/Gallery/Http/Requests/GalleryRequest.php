@@ -19,10 +19,10 @@ class GalleryRequest extends FormRequest
             'status_id' => ['nullable', 'exists:statuses,id'],
             'event_id' => ['nullable', 'exists:events,id'],
             'title' => ['nullable', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:10000'],
 
-            'attachments' => ['nullable', 'array'],
-            'attachments.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'attachments' => ['nullable', 'array', 'max:20'],
+            'attachments.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ];
     }
 
@@ -30,7 +30,9 @@ class GalleryRequest extends FormRequest
     {
         if ($this->has('status_id')) {
             $this->merge([
-                'status_id' => Status::where('ulid', $this->input('status_id'))->value('id')
+                'status_id' => Status::where('ulid', $this->input('status_id'))
+                    ->where('model', 'Gallery')
+                    ->value('id')
             ]);
         }
         if ($this->has('event_id')) {

@@ -161,6 +161,13 @@ class StatusSeeder extends Seeder
             ['model' => 'FrequentlyAskedQuestion', 'name' => 'active'],
             ['model' => 'FrequentlyAskedQuestion', 'name' => 'de-active'],
 
+            //Gallery publishing workflow
+            ['model' => 'Gallery', 'name' => 'draft'],
+            ['model' => 'Gallery', 'name' => 'pending review'],
+            ['model' => 'Gallery', 'name' => 'scheduled'],
+            ['model' => 'Gallery', 'name' => 'published'],
+            ['model' => 'Gallery', 'name' => 'archived'],
+
             //Blog
             ['model' => 'Blog', 'name' => 'draft'],
             ['model' => 'Blog', 'name' => 'pending review'],

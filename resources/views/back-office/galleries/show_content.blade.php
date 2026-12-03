@@ -10,7 +10,7 @@
     <!-- Event -->
     <tr>
         <td class="text-nowrap fw-semibold">Event</td>
-        <td>{{ $model?->event?->title ?? '-' }}</td>
+        <td>{{ $model?->event?->eventCategory?->name ?? 'Event' }} — {{ $model?->event?->customer?->name ?? $model?->event?->event_number ?? '-' }}</td>
     </tr>
 
     <!-- Description -->
@@ -31,13 +31,9 @@
                 $status = $model?->status;
             @endphp
 
-            @if($status)
-                <span class="badge rounded-pill px-3 py-2 {{ badgeClass(strtolower($status->name)) ?? 'bg-light text-dark' }}">
-                    {{ strtoupper($status->name) }}
-                </span>
-            @else
-                -
-            @endif
+            <span class="badge rounded-pill px-3 py-2 {{ badgeClass(strtolower($status?->name ?? 'draft')) }}">
+                {{ strtoupper($status?->name ?? 'draft') }}
+            </span>
         </td>
     </tr>
 
@@ -48,15 +44,19 @@
             @if($model?->attachments && $model->attachments->count())
                 <div class="row g-3">
                     @foreach($model->attachments as $attachment)
-                        <div class="col-6 col-md-3 col-lg-2">
-                            <a href="{{ asset('storage/galleries/' . $attachment->path) }}"
-                               target="_blank">
-                                <img
-                                    src="{{ asset('storage/galleries/' . $attachment->path) }}"
-                                    class="img-fluid rounded border"
-                                    style="width:100%; height:120px; object-fit:cover;"
-                                    alt="Gallery Image"
-                                >
+                        <div class="col-6 col-md-4 col-lg-3">
+                            <a href="{{ asset('storage/' . $attachment->path) }}" target="_blank" class="text-decoration-none text-body">
+                                <div class="border rounded p-2">
+                                    <img
+                                        src="{{ asset('storage/' . $attachment->path) }}"
+                                        class="img-fluid rounded"
+                                        style="height:120px;width:100%;object-fit:cover;"
+                                        alt="Gallery Image"
+                                    >
+                                    <small class="d-block text-truncate mt-2">
+                                        {{ $attachment->title ?: basename($attachment->path) }}
+                                    </small>
+                                </div>
                             </a>
                         </div>
                     @endforeach

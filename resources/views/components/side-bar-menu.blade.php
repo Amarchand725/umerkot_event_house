@@ -451,12 +451,12 @@
         {{-- WEBSITE --}}
         {{-- ===================================================== --}}
 
-        @canany(['slider-list', 'service-list', 'blog-list', 'frequently_asked_question-list'])
+        @canany(['slider-list', 'service-list', 'blog-list', 'frequently_asked_question-list', 'gallery-list'])
             <li class="menu-header small text-uppercase">
                 <span class="menu-header-text">Website Management</span>
             </li>
 
-            <li class="menu-item {{ request()->is('back-office/sliders*', 'back-office/services*', 'back-office/blogs*') ? 'active open' : '' }}">
+            <li class="menu-item {{ request()->is('back-office/sliders*', 'back-office/services*', 'back-office/blogs*', 'back-office/frequently-asked-questions*', 'back-office/galleries*') ? 'active open' : '' }}">
                 <a href="javascript:void(0);" class="menu-link menu-toggle">
                     <i class="menu-icon tf-icons ti ti-globe"></i>
                     <div>Website</div>
@@ -502,6 +502,17 @@
                                 <div class="d-flex justify-content-between w-100">
                                     <span>{{ module_label('list', 'Frequently Asked Questions') }}</span>
                                     <span class="badge bg-primary">{{ $sidebarCounts['frequently_asked_questions'] ?? 0 }}</span>
+                                </div>
+                            </a>
+                        </li>
+                    @endcan
+                    @can('gallery-list')
+                        <li class="menu-item {{ request()->is('back-office/galleries*') ? 'active' : '' }}">
+                            <a href="{{ route('back-office.galleries.index') }}" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-photo"></i>
+                                <div class="d-flex justify-content-between w-100">
+                                    <span>{{ module_label('list', 'Galleries') }}</span>
+                                    <span class="badge bg-primary">{{ $sidebarCounts['galleries'] ?? 0 }}</span>
                                 </div>
                             </a>
                         </li>

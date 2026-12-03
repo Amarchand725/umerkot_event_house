@@ -17,7 +17,7 @@
             @foreach($events as $event)
                 <option value="{{ $event->ulid }}"
                     {{ old('event_id', $model->event?->ulid) == $event->ulid ? 'selected' : '' }}>
-                    {{ $event->title }}
+                    {{ $event->eventCategory?->name ?? 'Event' }} — {{ $event->customer?->name ?? $event->event_number }} — {{ $event->start_date ? \Illuminate\Support\Carbon::parse($event->start_date)->format('d M Y') : '' }}
                 </option>
             @endforeach
         </select>
@@ -96,7 +96,7 @@
 
         <small class="text-muted">
             You can select multiple additional images. Existing images will remain unchanged.
-            JPG, JPEG, PNG and WEBP (Max 2MB each).
+            You can upload up to 20 additional images. JPG, JPEG, PNG and WEBP (Max 5MB each).
         </small>
 
         <span id="attachments_error" class="text-danger error d-block">
@@ -136,48 +136,3 @@
 
 </div>
 
-<script>
-    $(document).ready(function () {
-
-        // Select2
-        $('select').each(function () {
-            $(this).select2({
-                dropdownParent: $(this).parent(),
-                width: '100%'
-            });
-        });
-
-        // New Image Preview
-        $('#attachments').on('change', function (event) {
-            const preview = $('#image-preview');
-            preview.empty();
-
-            Array.from(event.target.files).forEach(function (file) {
-                if (!file.type.startsWith('image/')) return;
-
-                const reader = new FileReader();
-
-                reader.onload = function (e) {
-                    preview.append(`
-                        <div class="col-6 col-md-3 col-lg-2">
-                            <div class="border rounded p-2">
-                                <img
-                                    src="${e.target.result}"
-                                    class="img-fluid rounded"
-                                    style="height:120px;width:100%;object-fit:cover;"
-                                    alt="Gallery Preview"
-                                >
-                                <small class="d-block text-truncate mt-2">
-                                    ${file.name}
-                                </small>
-                            </div>
-                        </div>
-                    `);
-                };
-
-                reader.readAsDataURL(file);
-            });
-        });
-
-    });
-</script>

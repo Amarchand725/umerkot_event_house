@@ -68,6 +68,30 @@
 
             initializeDataTable(pageUrl, columns);
 
+            // Delegated binding works for forms loaded into the modal over AJAX.
+            $(document).on('change', '#attachments', function () {
+                const files = Array.from(this.files || []);
+                const preview = $('#image-preview').empty();
+
+                files.forEach(function (file) {
+                    if (!file.type.startsWith('image/')) return;
+
+                    const reader = new FileReader();
+                    reader.onload = function (event) {
+                        const image = $('<img>', {
+                            src: event.target.result,
+                            alt: 'Gallery image preview',
+                            class: 'img-fluid rounded'
+                        }).css({ height: '120px', width: '100%', objectFit: 'cover' });
+                        const fileName = $('<small>', { class: 'd-block text-truncate mt-2' }).text(file.name);
+                        $('<div>', { class: 'col-6 col-md-3 col-lg-2' })
+                            .append($('<div>', { class: 'border rounded p-2' }).append(image, fileName))
+                            .appendTo(preview);
+                    };
+                    reader.readAsDataURL(file);
+                });
+            });
+
             $('#refresh-record').on('click', function(){
                 $('.data_table').DataTable().ajax.reload();
             });

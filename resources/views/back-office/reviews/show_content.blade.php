@@ -1,8 +1,13 @@
 
 <table class="table table-flush-spacing">
     <tr>
+        <td class="text-nowrap fw-semibold">Event</td>
+        <td>{{ $model?->event?->eventCategory?->name ?? 'Event' }} — {{ $model?->event?->start_date ? \Illuminate\Support\Carbon::parse($model->event->start_date)->format('d M Y') : $model?->event?->event_number ?? '-' }}</td>
+    </tr>
+
+    <tr>
         <td class="text-nowrap fw-semibold">Customer</td>
-        <td>{{ $model?->customer?->name ?? '-' }}</td>
+        <td>{{ $model?->customer?->name ?? $model?->event?->customer?->name ?? '-' }}</td>
     </tr>
 
     <tr>
@@ -10,7 +15,7 @@
         <td>
             <div class="d-flex align-items-center gap-1">
                 @foreach(range(1, 5) as $star)
-                    <i class="ti ti-star-filled {{ $star <= $model->rating ? 'text-warning' : 'text-muted' }}"></i>
+                    <span aria-hidden="true" class="{{ $star <= $model->rating ? 'text-warning' : 'text-muted' }}" style="font-size:1.1rem;line-height:1;">★</span>
                 @endforeach
                 <span class="ms-2 fw-semibold">{{ $model->rating ?? 0 }}/5</span>
             </div>

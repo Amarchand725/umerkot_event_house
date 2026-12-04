@@ -10,6 +10,7 @@ use Exception;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use App\Models\Status;
+use App\Modules\Event\Models\Event;
 
 class ReviewController extends BaseModuleController
 {
@@ -26,15 +27,16 @@ class ReviewController extends BaseModuleController
     public function index(Request $request)
     {
         $columns = [
-            'customer'      => ['label' => 'Customer', 'html' => true, 'searchable' => false],
-            'rating'      => ['label' => 'Rating', 'searchable' => 'rating'],
-            'status'     => ['label' => 'Status', 'html' => true, 'searchable' => false],
+            'event_display' => ['label' => 'Event', 'html' => true, 'searchable' => false],
+            'customer_display' => ['label' => 'Customer', 'html' => true, 'searchable' => false],
+            'rating_display'      => ['label' => 'Rating', 'html' => true, 'searchable' => 'rating'],
+            'status_name'     => ['label' => 'Status', 'html' => true, 'searchable' => false],
             'author_id'     => ['label' => 'Author', 'html' => true, 'searchable' => false],
             'created_at' => ['label' => 'Created At', 'searchable' => 'created_at'],
             'action'     => ['label' => 'Action', 'html' => true, 'searchable' => false],
         ];
 
-        $query = $this->reviewRepo->getAll();
+        $query = $this->reviewRepo->getAll()->with(['event.eventCategory', 'event.customer', 'customer', 'status', 'author']);
         $total_count = $query->count();
 
         $dataTable = new \App\Services\DataTableService(
@@ -53,7 +55,7 @@ class ReviewController extends BaseModuleController
     public function formatRow($row)
     {
         $status = $row->status?->name ?? 'de-active';
-        $row->status = '<span class="badge rounded-pill px-3 py-2 '. badgeClass($status) .'">'
+        $row->status_name = '<span class="badge rounded-pill px-3 py-2 '. badgeClass($status) .'">'
                     . strtoupper($status) .
                     '</span>';
 
@@ -61,13 +63,15 @@ class ReviewController extends BaseModuleController
                 ? view('back-office.partials.avatar', ['user' => $row->author])->render()
                 : '-';
 
-        $row->rating = $row->rating
-                ? view('back-office.partials.rating', ['rating' => $row->rating])->render()
+        $row->rating_display = $row->rating
+                ? view('back-office.reviews.partials.rating', ['rating' => $row->rating])->render()
                 : '-';
 
-        $row->customer = $row->customer
-                ? $row->customer?->name ?? '-'
-                : '-';
+        $row->customer_display = e($row->customer?->name ?? $row->event?->customer?->name ?? '-');
+
+        $row->event_display = $row->event
+            ? e($row->event->eventCategory?->name ?? 'Event') . ' <small class="text-muted d-block">' . e($row->event->start_date ? \Illuminate\Support\Carbon::parse($row->event->start_date)->format('d M Y') : $row->event->event_number) . '</small>'
+            : '-';
 
         $row->action = view('back-office.partials.actions', [
             'model'            => $row,
@@ -81,6 +85,7 @@ class ReviewController extends BaseModuleController
 
     public function create()
     {
+        $events = Event::whereNotNull('customer_id')->with(['customer', 'eventCategory'])->latest('start_date')->get();
         return (string) view($this->pathInitialize.'.create_content', get_defined_vars());
     }
 
@@ -103,8 +108,9 @@ class ReviewController extends BaseModuleController
 
     public function edit(Review $review)
     {
+        $events = Event::whereNotNull('customer_id')->with(['customer', 'eventCategory'])->latest('start_date')->get();
         $statuses = $this->status->where('model', 'Review')->get();
-        $model = $this->reviewRepo->showModel($review);
+        $model = $this->reviewRepo->showModel($review, ['event.customer', 'event.eventCategory', 'customer', 'status']);
         return (string) view($this->pathInitialize.'.edit_content', get_defined_vars());
     }
 
@@ -127,7 +133,7 @@ class ReviewController extends BaseModuleController
 
     public function show(Review $review)
     {
-        $model = $this->reviewRepo->showModel($review);
+        $model = $this->reviewRepo->showModel($review, ['event.eventCategory', 'customer', 'status', 'author.avatar']);
         return (string) view($this->pathInitialize.'.show_content', get_defined_vars());
     }
 

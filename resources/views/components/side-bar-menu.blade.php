@@ -451,12 +451,12 @@
         {{-- WEBSITE --}}
         {{-- ===================================================== --}}
 
-        @canany(['slider-list', 'service-list', 'blog-list', 'frequently_asked_question-list', 'gallery-list'])
+        @canany(['slider-list', 'service-list', 'blog-list', 'frequently_asked_question-list', 'gallery-list', 'review-list'])
             <li class="menu-header small text-uppercase">
                 <span class="menu-header-text">Website Management</span>
             </li>
 
-            <li class="menu-item {{ request()->is('back-office/sliders*', 'back-office/services*', 'back-office/blogs*', 'back-office/frequently-asked-questions*', 'back-office/galleries*') ? 'active open' : '' }}">
+            <li class="menu-item {{ request()->is('back-office/sliders*', 'back-office/services*', 'back-office/blogs*', 'back-office/frequently-asked-questions*', 'back-office/galleries*', 'back-office/reviews*') ? 'active open' : '' }}">
                 <a href="javascript:void(0);" class="menu-link menu-toggle">
                     <i class="menu-icon tf-icons ti ti-globe"></i>
                     <div>Website</div>
@@ -513,6 +513,17 @@
                                 <div class="d-flex justify-content-between w-100">
                                     <span>{{ module_label('list', 'Galleries') }}</span>
                                     <span class="badge bg-primary">{{ $sidebarCounts['galleries'] ?? 0 }}</span>
+                                </div>
+                            </a>
+                        </li>
+                    @endcan
+                    @can('review-list')
+                        <li class="menu-item {{ request()->is('back-office/reviews*') ? 'active' : '' }}">
+                            <a href="{{ route('back-office.reviews.index') }}" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-star"></i>
+                                <div class="d-flex justify-content-between w-100">
+                                    <span>{{ module_label('list', 'Reviews') }}</span>
+                                    <span class="badge bg-primary">{{ $sidebarCounts['reviews'] ?? 0 }}</span>
                                 </div>
                             </a>
                         </li>

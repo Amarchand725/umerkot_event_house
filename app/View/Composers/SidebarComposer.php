@@ -29,6 +29,7 @@ use App\Modules\Slider\Models\Slider;
 use App\Modules\Blog\Models\Blog;
 use App\Modules\FrequentlyAskedQuestion\Models\FrequentlyAskedQuestion;
 use App\Modules\Gallery\Models\Gallery;
+use App\Modules\Review\Models\Review;
 use Illuminate\View\View;
 
 class SidebarComposer
@@ -65,6 +66,7 @@ class SidebarComposer
             'blogs' => Blog::count(),
             'frequently_asked_questions' => FrequentlyAskedQuestion::count(),
             'galleries' => Gallery::count(),
+            'reviews' => Review::count(),
             'inventory_items' => InventoryItem::count(),
             'event_categories' => EventCategory::count(),
             'payment_methods' => PaymentMethod::count(),

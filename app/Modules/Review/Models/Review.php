@@ -10,12 +10,14 @@ use Spatie\Activitylog\LogOptions;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\Status;
 use App\Models\User;
+use App\Modules\Customer\Models\Customer;
+use App\Modules\Event\Models\Event;
 
 class Review extends Model
 {
     use SoftDeletes, LogsActivity, ModelTrait, HasFactory;
 
-    protected $fillable = ['name', 'status_id'];
+    protected $fillable = ['customer_id', 'event_id', 'rating', 'message', 'status_id'];
 
     protected static function booted()
     {
@@ -47,5 +49,15 @@ class Review extends Model
     public function author()
     {
         return $this->belongsTo(User::class, 'author_id');
+    }
+
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class, 'customer_id');
+    }
+
+    public function event()
+    {
+        return $this->belongsTo(Event::class, 'event_id');
     }
 }

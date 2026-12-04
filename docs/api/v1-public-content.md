@@ -12,6 +12,7 @@ These read-only endpoints provide content for the public website. They are avail
 | FAQs | `GET /api/v1/faqs` | `GET /api/v1/faqs/{ulid}` |
 | Galleries | `GET /api/v1/galleries` | `GET /api/v1/galleries/{ulid}` |
 | Packages | `GET /api/v1/packages` | `GET /api/v1/packages/{ulid}` |
+| Reviews | `GET /api/v1/reviews` | `GET /api/v1/reviews/{ulid}` |
 
 List endpoints are paginated. `per_page` defaults to 15 and accepts values from 1 to 100. Laravel's `page` parameter selects the page.
 
@@ -47,3 +48,4 @@ Detail endpoints return `success` and one resource under `data`. Resource IDs ar
 - **FAQ:** `id`, `question`, `answer`
 - **Gallery:** `id`, `title`, `description`, `images[]` (`id`, `title`, `url`), `created_at`
 - **Package:** `id`, `name`, `description`, `price`, `discount`, `items[]` (`type`, `id`, `name`, `quantity`, `unit_price`, `subtotal`)
+- **Review:** `id`, `customer_name`, `event` (`id`, `name`, `event_number`, `start_date`, `end_date`), `rating`, `message`, `created_at`

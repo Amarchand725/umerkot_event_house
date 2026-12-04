@@ -3,25 +3,30 @@
 
 <div class="row g-3 mb-4">
 
-    <!-- Customer Select -->
+    <!-- Event Select -->
     <div class="col-12 col-md-6">
-        <label for="customer_id" class="form-label fw-semibold">
-            Customer
+        <label for="event_id" class="form-label fw-semibold">
+            Event <span class="text-danger">*</span>
         </label>
         <select
-            id="customer_id"
-            name="customer_id"
+            id="event_id"
+            name="event_id"
             class="form-select form-select-lg"
         >
-            <option value="">Select Customer</option>
-            @foreach($customers as $customer)
-                <option value="{{ $customer->ulid }}"
-                    {{ old('customer_id', $model->customer?->ulid) == $customer->ulid ? 'selected' : '' }}>
-                    {{ $customer->name }}
+            <option value="">Select Event</option>
+            @foreach($events as $event)
+                <option value="{{ $event->ulid }}" data-customer-name="{{ $event->customer?->name }}"
+                    @selected(old('event_id', $model->event?->ulid) == $event->ulid)>
+                    {{ $event->eventCategory?->name ?? 'Event' }} — {{ $event->customer?->name ?? 'No customer' }} — {{ $event->start_date ? \Illuminate\Support\Carbon::parse($event->start_date)->format('d M Y') : $event->event_number }}
                 </option>
             @endforeach
         </select>
-        <span id="customer_id_error" class="text-danger error">{{ $errors->first('customer_id') }}</span>
+        <span id="event_id_error" class="text-danger error">{{ $errors->first('event_id') }}</span>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <label for="review_customer_name" class="form-label fw-semibold">Customer</label>
+        <input type="text" id="review_customer_name" class="form-control form-control-lg" value="{{ old('event_id') ? '' : ($model->customer?->name ?? '') }}" readonly placeholder="Customer is linked to the selected event">
     </div>
 
     <!-- Rating Select -->
@@ -91,5 +96,9 @@
                 width: '100%'
             });
         });
+
+        $('#event_id').on('change', function () {
+            $('#review_customer_name').val($(this).find(':selected').data('customer-name') || '');
+        }).trigger('change');
     });
 </script>

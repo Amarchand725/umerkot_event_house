@@ -16,7 +16,7 @@ class Slider extends Model
 {
     use SoftDeletes, LogsActivity, ModelTrait, HasFactory;
 
-    protected $fillable = ['title', 'description', 'status_id', 'attachment_id'];
+    protected $fillable = ['title', 'sub_title', 'description', 'status_id', 'attachment_id'];
 
     protected static function booted()
     {

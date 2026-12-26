@@ -7,6 +7,12 @@
         <td>{{ $model?->title ?? '-' }}</td>
     </tr>
 
+    {{-- Sub Title --}}
+    <tr>
+        <td class="text-nowrap fw-semibold">Sub Title</td>
+        <td>{!! $model?->sub_title ?? '-' !!}</td>
+    </tr>
+
     {{-- Description --}}
     <tr>
         <td class="text-nowrap fw-semibold">Description</td>

@@ -14,6 +14,7 @@ return new class extends Migration {
             $table->foreignId('status_id')->nullable()->constrained('statuses')->nullOnDelete();
             $table->foreignId('attachment_id')->nullable()->constrained('attachments')->nullOnDelete();
             $table->string('title')->nullable();
+            $table->string('sub_title')->nullable();
             $table->string('description')->nullable();
             $table->softDeletes();
             $table->timestamps();

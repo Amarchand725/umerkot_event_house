@@ -28,8 +28,9 @@ class SliderController extends BaseModuleController
         $columns = [
             'image_display' => ['label' => 'Image', 'html' => true, 'orderable' => false, 'searchable' => false],
             'title'      => ['label' => 'Title', 'searchable' => 'title'],
+            'sub_title'      => ['label' => 'Sub Title', 'html' => true, 'searchable' => 'sub_title'],
             'status_display' => ['label' => 'Status', 'html' => true, 'searchable' => false],
-            'author_display' => ['label' => 'Author', 'html' => true, 'searchable' => false],
+            // 'author_display' => ['label' => 'Author', 'html' => true, 'searchable' => false],
             'created_at' => ['label' => 'Created At', 'searchable' => 'created_at'],
             'action_display' => ['label' => 'Action', 'html' => true, 'searchable' => false],
         ];

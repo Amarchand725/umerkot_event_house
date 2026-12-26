@@ -18,6 +18,24 @@
             {{ $errors->first('title') }}
         </span>
     </div>
+    
+    {{-- Sub Title --}}
+    <div class="col-12 col-md-12">
+        <label for="sub_title" class="form-label fw-semibold">
+            Sub Title
+        </label>
+        <input
+            type="text"
+            id="sub_title"
+            name="sub_title"
+            class="form-control form-control-lg"
+            placeholder="Enter slider sub title"
+            value="{{ old('sub_title') }}"
+        />
+        <span id="sub_title_error" class="text-danger error">
+            {{ $errors->first('sub_title') }}
+        </span>
+    </div>
 
     {{-- Description --}}
     <div class="col-12">
@@ -47,7 +65,7 @@
             id="attachment"
             name="attachment"
             class="form-control form-control-lg"
-            accept="image/jpeg,image/png,image/webp"
+            accept="image/jpeg,image/png,image/webp, image/jpg, image/avif"
         />
 
         <span class="form-text">

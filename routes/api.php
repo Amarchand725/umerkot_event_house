@@ -9,7 +9,7 @@ use App\Http\Controllers\Api\V1\ServiceController;
 use App\Http\Controllers\Api\V1\SliderController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('v1')
+Route::prefix('v1/website')
     ->name('api.v1.')
     ->middleware('throttle:60,1')
     ->group(function () {

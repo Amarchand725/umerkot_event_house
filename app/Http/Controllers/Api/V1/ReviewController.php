@@ -13,7 +13,6 @@ class ReviewController extends PublicContentController
     {
         $query = Review::query()
             ->whereHas('status', fn (Builder $status) => $status->where('name', 'active'))
-            ->with(['customer', 'event.eventCategory'])
             ->orderByDesc('id');
 
         return $this->collection($request, $query, ReviewResource::class);
@@ -24,7 +23,6 @@ class ReviewController extends PublicContentController
         $review = Review::query()
             ->where('ulid', $ulid)
             ->whereHas('status', fn (Builder $status) => $status->where('name', 'active'))
-            ->with(['customer', 'event.eventCategory'])
             ->firstOrFail();
 
         return $this->item($review, ReviewResource::class);

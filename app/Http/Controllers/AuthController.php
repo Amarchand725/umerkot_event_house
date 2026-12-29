@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use App\Enum\GenderEnum;
-use App\Models\LogEntityStatus;
 
 class AuthController extends Controller
 {
@@ -25,19 +24,8 @@ class AuthController extends Controller
     }
     public function profile(){
         $title = Auth::user()->name . "'s Profile";
+        $activities = [];
 
-        $authUser = auth()->user();
-        $isAdmin = $authUser->hasRole('Admin'); // adjust according to your role system
-        $agentId = $authUser->id;
-
-        // 1️⃣ Lead Activities
-        $leadQuery = LogEntityStatus::with(['assignee', 'lead']);
-
-        $leadActivities = null;
-        if (!$isAdmin) {
-            $leadQuery->where('assignee_id', $agentId);
-        }
-            
         return view('back-office.dashboard.profile', get_defined_vars());
     }
 

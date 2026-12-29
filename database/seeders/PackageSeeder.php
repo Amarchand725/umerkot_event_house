@@ -3,86 +3,45 @@
 namespace Database\Seeders;
 
 use App\Models\PackageItem;
-use App\Modules\InventoryItem\Models\InventoryItem;
-use App\Modules\Package\Models\Package;
 use App\Models\Status;
-use App\Models\User;
+use App\Modules\Package\Models\Package;
+use App\Modules\Service\Models\Service;
 use Illuminate\Database\Seeder;
 
 class PackageSeeder extends Seeder
 {
     public function run(): void
     {
-        $author = User::query()->first();
-
-        $activeStatus = Status::query()
-            ->where('name', 'active')
-            ->where('model', 'Package')
-            ->first();
-
-        $items = InventoryItem::query()
-            ->get()
-            ->keyBy('id');
-
-        if ($items->isEmpty()) {
-            return;
+        $activeStatusId = Status::query()->where('model', 'Package')->where('name', 'active')->value('id');
+        if (!$activeStatusId) {
+            throw new \RuntimeException('Seed Package active status before website packages.');
         }
 
         $packages = [
-            [
-                'name' => 'Basic Event Package',
-                'price' => 25000,
-                'discount' => 0,
-                'description' => 'Basic package for small events.',
-                'items' => [
-                    ['item_id' => $items->first()->id, 'quantity' => 20],
-                ],
-            ],
-            [
-                'name' => 'Standard Event Package',
-                'price' => 50000,
-                'discount' => 5000,
-                'description' => 'Standard package suitable for medium-sized events.',
-                'items' => [
-                    ['item_id' => $items->first()->id, 'quantity' => 50],
-                ],
-            ],
-            [
-                'name' => 'Premium Event Package',
-                'price' => 100000,
-                'discount' => 10000,
-                'description' => 'Premium package for large events.',
-                'items' => [
-                    ['item_id' => $items->first()->id, 'quantity' => 100],
-                ],
-            ],
+            ['name' => 'Silver', 'description' => 'A flexible package tailored to your celebration. Included: Basic event setup; Standard stage arrangement; Essential sound system; Basic lighting.', 'service_names' => ['Stage Decoration', 'Sound System', 'Lighting Setup']],
+            ['name' => 'Gold', 'description' => 'A flexible package tailored to your celebration. Included: Enhanced stage decoration; Sound and lighting setup; Tent arrangement options; Event planning support.', 'service_names' => ['Stage Decoration', 'Sound System', 'Lighting Setup', 'Tent Services', 'Event Planning']],
+            ['name' => 'Platinum', 'description' => 'A flexible package tailored to your celebration. Included: Premium stage and venue styling; Complete sound and lighting; Full tent setup options; Dedicated event coordination.', 'service_names' => ['Stage Decoration', 'Sound System', 'Lighting Setup', 'Tent Services', 'Event Planning', 'Complete Event Setup']],
         ];
 
-        foreach ($packages as $packageData) {
+        foreach ($packages as $data) {
+            $package = Package::withTrashed()->firstOrNew(['name' => $data['name']]);
+            if ($package->trashed()) {
+                $package->restore();
+            }
+            $package->fill(['price' => 0, 'discount' => 0, 'description' => $data['description'], 'status_id' => $activeStatusId]);
+            $package->save();
 
-            $package = Package::updateOrCreate([
-                'author_id' => $author?->id,
-                'status_id' => $activeStatus?->id,
-                'name' => $packageData['name'],
-                'price' => $packageData['price'],
-                'discount' => $packageData['discount'],
-                'description' => $packageData['description'],
-            ]);
-
-            foreach ($packageData['items'] as $itemData) {
-
-                $inventoryItem = $items->get($itemData['item_id']);
-
-                if (!$inventoryItem) {
+            foreach ($data['service_names'] as $serviceName) {
+                $service = Service::query()->where('name', $serviceName)->first();
+                if (!$service) {
                     continue;
                 }
-
-                PackageItem::updateOrCreate([
-                    'package_id' => $package->id,
-                    'inventory_item_id' => $inventoryItem->id,
-                    'quantity' => $itemData['quantity'],
-                    'unit_price' => $inventoryItem->price ?? 0,
-                ]);
+                $item = PackageItem::withTrashed()->firstOrNew(['package_id' => $package->id, 'service_id' => $service->id]);
+                if ($item->trashed()) {
+                    $item->restore();
+                }
+                $item->fill(['inventory_item_id' => null, 'quantity' => 1, 'unit_price' => 0, 'subtotal' => 0]);
+                $item->save();
             }
         }
     }

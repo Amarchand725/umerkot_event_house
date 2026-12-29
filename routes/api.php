@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\BlogController;
+use App\Http\Controllers\Api\V1\BusinessSettingController;
 use App\Http\Controllers\Api\V1\FaqController;
 use App\Http\Controllers\Api\V1\GalleryController;
 use App\Http\Controllers\Api\V1\PackageController;
@@ -21,6 +22,7 @@ Route::prefix('v1/website')
             'galleries' => GalleryController::class,
             'packages' => PackageController::class,
             'reviews' => ReviewController::class,
+            'business-settings' => BusinessSettingController::class,
         ] as $uri => $controller) {
             Route::get($uri, [$controller, 'index'])->name($uri.'.index');
             Route::get($uri.'/{ulid}', [$controller, 'show'])->name($uri.'.show');

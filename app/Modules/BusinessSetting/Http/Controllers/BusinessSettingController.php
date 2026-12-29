@@ -20,7 +20,14 @@ class BusinessSettingController extends BaseModuleController
 
     public function index()
     {
-        $businessSettings = $this->businessSettingRepo->getAll();
+        $businessSettings = $this->businessSettingRepo->getAll()
+            ->orderBy('category')
+            ->orderBy('key')
+            ->get();
+
+        $settingsByCategory = $businessSettings->groupBy(fn ($setting) => $setting->category ?: 'General');
+        $total_count = $businessSettings->count();
+
         return view(strtolower($this->pathInitialize.'.index'), $this->viewWithVars(get_defined_vars()));
     }
 
@@ -32,18 +39,18 @@ class BusinessSettingController extends BaseModuleController
 
     public function update(BusinessSettingRequest $request, BusinessSetting $businessSetting)
     {
-        $payload = $request->validated();
         try {
-            $response = null;
-            DB::transaction(function () use (&$response, $payload, $businessSetting) {
+            DB::transaction(function () use ($request, $businessSetting) {
+                $payload = $request->validated();
+                $payload['status'] = $request->boolean('status');
                 $this->businessSettingRepo->updateModel($businessSetting, $payload);
             });
-            return successResponse($response, $this->singularLabel. ' updated successfully.');
+
+            return redirect()
+                ->route($this->routePrefix.'.index')
+                ->with('success', $businessSetting->key.' updated successfully.');
         } catch (Exception $e) {
-            return response()->json([
-                'status' => false,
-                'error' => $e->getMessage()
-            ]);
+            return back()->withInput()->withErrors(['error' => $e->getMessage()]);
         }
     }
 

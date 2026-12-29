@@ -371,6 +371,14 @@ class PermissionSeeder extends Seeder
             'review-delete',
 
             /*
+            |--------------------------------------------------------------------------
+            | Business Settings
+            |--------------------------------------------------------------------------
+            */
+            'business_setting-list',
+            'business_setting-edit',
+
+            /*
             FrequentlyAskedQuestion Management
             |--------------------------------------------------------------------------
             */

@@ -2,53 +2,45 @@
 
 namespace Database\Seeders;
 
+use App\Models\Attachment;
 use App\Models\Status;
 use App\Modules\Slider\Models\Slider;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
 
 class SliderSeeder extends Seeder
 {
     public function run(): void
     {
-        $activeStatusId = Status::where('name', 'active')->value('id');
+        $activeStatusId = Status::query()->where('model', 'Slider')->where('name', 'active')->value('id');
+        if (!$activeStatusId) {
+            throw new \RuntimeException('Seed Slider active status before website sliders.');
+        }
 
-        $sliders = [
-            [
-                'attachment_id' => 1,
-                'title' => 'Make Your Moments Unforgettable.',
-                'sub_title' => 'Umerkot Events • Plan. Celebrate. Remember.',
-                'description' => 'From elegant stages to beautiful lighting and complete event planning, we bring your celebration to life',
-            ],
-            [
-                'attachment_id' => 2,
-                'title' => 'Beautiful details. Perfect celebrations.',
-                'sub_title' => 'Every Celebration Deserves <span>
-                                Something Special.
-                                </span>',
-                'description' => 'A trusted event partner for weddings, birthdays, engagements and special occasions.',
-            ],
-            [
-                'attachment_id' => 3,
-                'title' => 'One team. Every detail.',
-                'sub_title' => 'Your Event, Our
-                                <span>
-                                Passion.
-                                </span>',
-                'description' => 'Sound, lighting, tent, stage and event coordination — all in one place.',
-            ],
+        $slides = [
+            ['title' => 'Make Your Moments Unforgettable.', 'sub_title' => 'Umerkot Events • Plan. Celebrate. Remember.', 'description' => 'From elegant stages to beautiful lighting and complete event planning, we bring your celebration to life.', 'image_url' => 'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=2000&q=85'],
+            ['title' => 'Every Celebration Deserves Something Special.', 'sub_title' => 'Beautiful details. Perfect celebrations.', 'description' => 'A trusted event partner for weddings, birthdays, engagements and special occasions.', 'image_url' => 'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=2000&q=85'],
+            ['title' => 'Your Event, Our Passion.', 'sub_title' => 'One team. Every detail.', 'description' => 'Sound, lighting, tent, stage and event coordination — all in one place.', 'image_url' => 'https://images.unsplash.com/photo-1507504031003-b417219a0?auto=format&fit=crop&w=2000&q=85'],
         ];
 
-        foreach ($sliders as $slider) {
-            Slider::updateOrCreate(
-                ['title' => $slider['title']],
-                [
-                    'status_id' => $activeStatusId,
-                    'attachment_id' => $slider['attachment_id'],
-                    'sub_title' => $slider['sub_title'],
-                    'description' => $slider['description'],
-                ]
-            );
+        foreach ($slides as $data) {
+            $attachment = Attachment::withTrashed()->firstOrNew(['path' => $data['image_url']]);
+            if ($attachment->trashed()) {
+                $attachment->restore();
+            }
+            $attachment->fill(['title' => $data['title'], 'type' => 'image']);
+            $attachment->save();
+
+            $slider = Slider::withTrashed()->firstOrNew(['title' => $data['title']]);
+            if ($slider->trashed()) {
+                $slider->restore();
+            }
+            $slider->fill([
+                'sub_title' => $data['sub_title'],
+                'description' => $data['description'],
+                'status_id' => $activeStatusId,
+                'attachment_id' => $attachment->id,
+            ]);
+            $slider->save();
         }
     }
 }

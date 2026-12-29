@@ -9,6 +9,7 @@ use App\Models\Role;
 use App\Modules\Role\Repositories\Contracts\RoleContract;
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class RoleController extends BaseModuleController
 {
@@ -64,16 +65,17 @@ class RoleController extends BaseModuleController
     public function create()
     {
         $title = $this->pluralLabel;
-        $models = $this->permissionModel->orderby('id','DESC')->groupBy('label')->get();
+        $models = $this->permissionGroups();
         return view($this->pathInitialize.'.create', get_defined_vars());
     }
 
     public function store(RoleRequest $request)
     {
         $payload = $request->validated();
+        $payload['guard_name'] = 'user';
         try {
             $this->roleRepo->storeModel($payload);
-            return redirect()->route('back-offices.roles.index')->with('success', value: module_message('created', $this->singularLabel));
+            return redirect()->route('back-office.roles.index')->with('success', value: module_message('created', $this->singularLabel));
         } catch (Exception $e) {
             return back()->withErrors(['error' => $e->getMessage()]);
         }
@@ -83,8 +85,16 @@ class RoleController extends BaseModuleController
     {
         $title = 'Edit '.$this->singularLabel;
         $role = $this->roleRepo->showModel($role);
-        $permissions = $this->permissionModel->orderby('id','DESC')->groupBy('label')->get();
+        $permissions = $this->permissionGroups();
         return view($this->pathInitialize.'.edit', get_defined_vars());
+    }
+
+    protected function permissionGroups()
+    {
+        return $this->permissionModel->newQuery()
+            ->orderBy('name')
+            ->get()
+            ->groupBy(fn (Permission $permission) => Str::before($permission->name, '-'));
     }
 
     public function update(RoleRequest $request, Role $role)

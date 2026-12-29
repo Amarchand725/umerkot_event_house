@@ -16,4 +16,14 @@ class BusinessSettingController extends PublicContentController
 
         return $this->collection($request, $query, BusinessSettingResource::class);
     }
+
+    public function show(string $ulid)
+    {
+        $setting = BusinessSetting::query()
+            ->where('ulid', $ulid)
+            ->where('status', 1)
+            ->firstOrFail();
+
+        return $this->item($setting, BusinessSettingResource::class);
+    }
 }

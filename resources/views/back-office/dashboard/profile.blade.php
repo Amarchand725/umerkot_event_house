@@ -106,14 +106,6 @@
                                                     <span>{{ auth()->user()->email }}</span>
                                                 </li>
                                             </ul>
-                                            <small class="card-text text-uppercase">Lead Limitation</small>
-                                            <ul class="list-unstyled mb-4 mt-3">
-                                                <li class="d-flex align-items-center mb-3">
-                                                    <i class="ti ti-gauge"></i>
-                                                    <span class="fw-bold mx-2">Daily Limit:</span>
-                                                    <span>{{ auth()->user()->daily_capacity ?? 'N/A' }}</span>
-                                                </li>
-                                            </ul>
                                             {{-- <small class="card-text text-uppercase">Teams</small>
                                             <ul class="list-unstyled mb-0 mt-3">
                                                 <li class="d-flex align-items-center mb-3">

@@ -451,12 +451,12 @@
         {{-- WEBSITE --}}
         {{-- ===================================================== --}}
 
-        @canany(['slider-list', 'service-list', 'blog-list', 'frequently_asked_question-list', 'gallery-list', 'review-list'])
+        @canany(['slider-list', 'service-list', 'blog-list', 'frequently_asked_question-list', 'gallery-list', 'review-list', 'business_setting-list'])
             <li class="menu-header small text-uppercase">
                 <span class="menu-header-text">Website Management</span>
             </li>
 
-            <li class="menu-item {{ request()->is('back-office/sliders*', 'back-office/services*', 'back-office/blogs*', 'back-office/frequently-asked-questions*', 'back-office/galleries*', 'back-office/reviews*') ? 'active open' : '' }}">
+            <li class="menu-item {{ request()->is('back-office/sliders*', 'back-office/services*', 'back-office/blogs*', 'back-office/frequently-asked-questions*', 'back-office/galleries*', 'back-office/reviews*', 'back-office/business-settings*') ? 'active open' : '' }}">
                 <a href="javascript:void(0);" class="menu-link menu-toggle">
                     <i class="menu-icon tf-icons ti ti-globe"></i>
                     <div>Website</div>
@@ -525,6 +525,14 @@
                                     <span>{{ module_label('list', 'Reviews') }}</span>
                                     <span class="badge bg-primary">{{ $sidebarCounts['reviews'] ?? 0 }}</span>
                                 </div>
+                            </a>
+                        </li>
+                    @endcan
+                    @can('business_setting-list')
+                        <li class="menu-item {{ request()->is('back-office/business-settings*') ? 'active' : '' }}">
+                            <a href="{{ route('back-office.business-settings.index') }}" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-settings"></i>
+                                <div>Business Settings</div>
                             </a>
                         </li>
                     @endcan

@@ -79,7 +79,4 @@
             </div>
         </div>
     </div>
-    @push('js')
-        <script src="{{ asset('back-office/assets/custom/check-permission-checkbox.js') }}"></script>
-    @endpush
 </x-app-layout>

@@ -14,7 +14,7 @@ class BusinessSettingRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'required|string|max:255',
+            'value' => ['nullable', 'string', 'max:10000'],
             'status' => 'nullable|boolean',
         ];
     }

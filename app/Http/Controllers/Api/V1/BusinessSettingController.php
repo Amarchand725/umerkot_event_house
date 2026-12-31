@@ -13,7 +13,7 @@ class BusinessSettingController extends PublicContentController
         $query = BusinessSetting::query()
             ->orderByDesc('id')
             ->where('status', 1);
-
+        
         return $this->collection($request, $query, BusinessSettingResource::class);
     }
 

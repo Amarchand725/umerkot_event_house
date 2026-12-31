@@ -18,6 +18,10 @@ class PackageRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
+            'subtitle' => 'nullable|string|max:255',
+            'featured' => 'nullable|boolean',
+            'features' => 'nullable|array',
+            'features.*' => 'required|string|max:255',
             'price' => 'required|numeric|min:0',
             'discount' => 'nullable|numeric|min:0',
             'description' => 'nullable|string|max:1000',
@@ -47,6 +51,16 @@ class PackageRequest extends FormRequest
 
     public function prepareForValidation()
     {   
+        if (is_string($this->input('features'))) {
+            $features = collect(preg_split('/\r\n|\r|\n/', $this->input('features')))
+                ->map(fn ($feature) => trim($feature))
+                ->filter()
+                ->values()
+                ->all();
+
+            $this->merge(['features' => $features]);
+        }
+
         if ($this->has('status_id')) {
             $this->merge([
                 'status_id' => Status::where('ulid', $this->input('status_id'))->value('id')

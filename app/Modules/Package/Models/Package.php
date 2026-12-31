@@ -17,7 +17,12 @@ class Package extends Model
 {
     use SoftDeletes, LogsActivity, ModelTrait, HasFactory;
 
-    protected $fillable = ['name', 'price', 'discount', 'description', 'status_id'];
+    protected $fillable = ['name', 'subtitle', 'featured', 'features', 'price', 'discount', 'description', 'status_id'];
+
+    protected $casts = [
+        'featured' => 'boolean',
+        'features' => 'array',
+    ];
 
     protected static function booted()
     {

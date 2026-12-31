@@ -27,17 +27,38 @@
     </div>
 
     <div class="col-md-6">
-        <label class="form-label fw-semibold">Description</label>
+        <label class="form-label fw-semibold">Subtitle</label>
         <input
             type="text"
-            name="description"
+            name="subtitle"
             class="form-control form-control-lg"
-            placeholder="Enter package description"
-            value="{{ old('description') }}"
+            placeholder="For example: Essential or Most Popular"
+            value="{{ old('subtitle') }}"
         >
-        <span id="description_error" class="text-danger error">
-            {{ $errors->first('description') }}
-        </span>
+        <span id="subtitle_error" class="text-danger error">{{ $errors->first('subtitle') }}</span>
+    </div>
+
+    <div class="col-md-6">
+        <label class="form-label fw-semibold">
+            Description
+        </label>
+        <textarea name="description" class="form-control form-control-lg" rows="5" placeholder="Enter package description">{{ old('description') }}</textarea>
+        <small class="text-muted">Enter a brief description of the package.</small>
+        <span id="description_error" class="text-danger error">{{ $errors->first('description') }}</span>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label fw-semibold">Included Features</label>
+        <textarea name="features" class="form-control form-control-lg" rows="5" placeholder="Add one feature per line">{{ old('features') }}</textarea>
+        <small class="text-muted">Enter one package feature per line.</small>
+        <span id="features_error" class="text-danger error">{{ $errors->first('features') }}</span>
+    </div>
+
+    <div class="col-md-4 d-flex align-items-center">
+        <input type="hidden" name="featured" value="0">
+        <div class="form-check form-switch">
+            <input id="featured" type="checkbox" name="featured" value="1" class="form-check-input" @checked(old('featured'))>
+            <label for="featured" class="form-check-label fw-semibold">Featured package</label>
+        </div>
     </div>
 
     {{-- Package Pricing --}}

@@ -5,7 +5,9 @@
     $salePrice = max($originalPrice - $discount, 0);
 @endphp
 
-@if($discount > 0)
+@if($originalPrice <= 0)
+    <span class="fw-bold text-muted">Custom quote</span>
+@elseif($discount > 0)
     <span class="text-muted text-decoration-line-through me-2">
         {{ number_format($originalPrice, 2) }}
     </span>

@@ -7,6 +7,22 @@
     </tr>
 
     <tr>
+        <td class="text-nowrap fw-semibold">Subtitle</td>
+        <td>{{ $model?->subtitle ?? '-' }}</td>
+    </tr>
+
+    <tr>
+        <td class="text-nowrap fw-semibold">Featured</td>
+        <td>
+            @if($model?->featured)
+                <span class="badge rounded-pill bg-label-warning"><i class="ti ti-star-filled me-1"></i>Featured</span>
+            @else
+                -
+            @endif
+        </td>
+    </tr>
+
+    <tr>
         <td class="text-nowrap fw-semibold">Price</td>
         <td>
             @php
@@ -15,7 +31,9 @@
                 $salePrice = max($originalPrice - $discount, 0);
             @endphp
 
-            @if($discount > 0)
+            @if($originalPrice <= 0)
+                <span class="fw-bold text-muted">Custom quote</span>
+            @elseif($discount > 0)
                 <span class="text-muted text-decoration-line-through me-2">
                     {{ number_format($originalPrice, 2) }}
                 </span>
@@ -43,6 +61,17 @@
     <tr>
         <td class="text-nowrap fw-semibold">Description</td>
         <td>{{ $model?->description ?? '-' }}</td>
+    </tr>
+
+    <tr>
+        <td class="text-nowrap fw-semibold">Included Features</td>
+        <td>
+            @forelse($model?->features ?? [] as $feature)
+                <div><i class="ti ti-check text-success me-1"></i>{{ $feature }}</div>
+            @empty
+                -
+            @endforelse
+        </td>
     </tr>
 
     {{-- Status --}}

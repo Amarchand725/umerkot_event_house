@@ -451,12 +451,12 @@
         {{-- WEBSITE --}}
         {{-- ===================================================== --}}
 
-        @canany(['slider-list', 'service-list', 'blog-list', 'frequently_asked_question-list', 'gallery-list', 'review-list', 'business_setting-list'])
+        @canany(['slider-list', 'service-list', 'blog-list', 'frequently_asked_question-list', 'gallery-list', 'review-list', 'business_setting-list', 'contact_inquiry-list'])
             <li class="menu-header small text-uppercase">
                 <span class="menu-header-text">Website Management</span>
             </li>
 
-            <li class="menu-item {{ request()->is('back-office/sliders*', 'back-office/services*', 'back-office/blogs*', 'back-office/frequently-asked-questions*', 'back-office/galleries*', 'back-office/reviews*', 'back-office/business-settings*') ? 'active open' : '' }}">
+            <li class="menu-item {{ request()->is('back-office/sliders*', 'back-office/services*', 'back-office/blogs*', 'back-office/frequently-asked-questions*', 'back-office/galleries*', 'back-office/reviews*', 'back-office/business-settings*', 'back-office/contact-inquiries*') ? 'active open' : '' }}">
                 <a href="javascript:void(0);" class="menu-link menu-toggle">
                     <i class="menu-icon tf-icons ti ti-globe"></i>
                     <div>Website</div>
@@ -533,6 +533,14 @@
                             <a href="{{ route('back-office.business-settings.index') }}" class="menu-link">
                                 <i class="menu-icon tf-icons ti ti-settings"></i>
                                 <div>Business Settings</div>
+                            </a>
+                        </li>
+                    @endcan
+                    @can('contact_inquiry-list')
+                        <li class="menu-item {{ request()->is('back-office/contact-inquiries*') ? 'active' : '' }}">
+                            <a href="{{ route('back-office.contact-inquiries.index') }}" class="menu-link">
+                                <i class="menu-icon tf-icons ti ti-mail"></i>
+                                <div>Contact Inquiries</div>
                             </a>
                         </li>
                     @endcan

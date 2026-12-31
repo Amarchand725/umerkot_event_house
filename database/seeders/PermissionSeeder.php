@@ -377,6 +377,8 @@ class PermissionSeeder extends Seeder
             */
             'business_setting-list',
             'business_setting-edit',
+            'contact_inquiry-list',
+            'contact_inquiry-edit',
 
             /*
             FrequentlyAskedQuestion Management

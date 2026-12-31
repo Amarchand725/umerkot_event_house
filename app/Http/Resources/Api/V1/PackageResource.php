@@ -12,8 +12,12 @@ class PackageResource extends JsonResource
         return [
             'id' => $this->ulid,
             'name' => $this->name,
+            'subtitle' => $this->subtitle,
+            'featured' => (bool) $this->featured,
             'description' => $this->description,
+            'features' => $this->features ?? [],
             'price' => $this->price,
+            'price_label' => (float) $this->price > 0 ? number_format((float) $this->price, 2) : 'Custom quote',
             'discount' => $this->discount,
             'items' => $this->inventoryItems->map(function ($item) {
                 $service = $item->service;

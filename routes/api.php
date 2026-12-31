@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\BlogController;
 use App\Http\Controllers\Api\V1\BusinessSettingController;
+use App\Http\Controllers\Api\V1\ContactInquiryController;
 use App\Http\Controllers\Api\V1\FaqController;
 use App\Http\Controllers\Api\V1\GalleryController;
 use App\Http\Controllers\Api\V1\PackageController;
@@ -14,6 +15,8 @@ Route::prefix('v1/website')
     ->name('api.v1.')
     ->middleware('throttle:60,1')
     ->group(function () {
+        Route::post('contact-us', [ContactInquiryController::class, 'store'])->name('contact-us.store');
+
         foreach ([
             'sliders' => SliderController::class,
             'services' => ServiceController::class,

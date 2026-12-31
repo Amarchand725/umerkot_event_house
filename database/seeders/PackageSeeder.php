@@ -18,9 +18,45 @@ class PackageSeeder extends Seeder
         }
 
         $packages = [
-            ['name' => 'Silver', 'description' => 'A flexible package tailored to your celebration. Included: Basic event setup; Standard stage arrangement; Essential sound system; Basic lighting.', 'service_names' => ['Stage Decoration', 'Sound System', 'Lighting Setup']],
-            ['name' => 'Gold', 'description' => 'A flexible package tailored to your celebration. Included: Enhanced stage decoration; Sound and lighting setup; Tent arrangement options; Event planning support.', 'service_names' => ['Stage Decoration', 'Sound System', 'Lighting Setup', 'Tent Services', 'Event Planning']],
-            ['name' => 'Platinum', 'description' => 'A flexible package tailored to your celebration. Included: Premium stage and venue styling; Complete sound and lighting; Full tent setup options; Dedicated event coordination.', 'service_names' => ['Stage Decoration', 'Sound System', 'Lighting Setup', 'Tent Services', 'Event Planning', 'Complete Event Setup']],
+            [
+                'name' => 'Silver',
+                'subtitle' => 'Essential',
+                'featured' => false,
+                'description' => 'A flexible package tailored to your celebration.',
+                'features' => [
+                    'Basic event setup',
+                    'Standard stage arrangement',
+                    'Essential sound system',
+                    'Basic lighting',
+                ],
+                'service_names' => ['Complete Event Setup', 'Stage Decoration', 'Sound System', 'Lighting Setup'],
+            ],
+            [
+                'name' => 'Gold',
+                'subtitle' => 'Most Popular',
+                'featured' => true,
+                'description' => 'A flexible package tailored to your celebration.',
+                'features' => [
+                    'Enhanced stage decoration',
+                    'Sound and lighting setup',
+                    'Tent arrangement options',
+                    'Event planning support',
+                ],
+                'service_names' => ['Stage Decoration', 'Sound System', 'Lighting Setup', 'Tent Services', 'Event Planning'],
+            ],
+            [
+                'name' => 'Platinum',
+                'subtitle' => 'Premium',
+                'featured' => false,
+                'description' => 'A flexible package tailored to your celebration.',
+                'features' => [
+                    'Premium stage and venue styling',
+                    'Complete sound and lighting',
+                    'Full tent setup options',
+                    'Dedicated event coordination',
+                ],
+                'service_names' => ['Stage Decoration', 'Sound System', 'Lighting Setup', 'Tent Services', 'Event Planning', 'Complete Event Setup'],
+            ],
         ];
 
         foreach ($packages as $data) {
@@ -28,7 +64,15 @@ class PackageSeeder extends Seeder
             if ($package->trashed()) {
                 $package->restore();
             }
-            $package->fill(['price' => 0, 'discount' => 0, 'description' => $data['description'], 'status_id' => $activeStatusId]);
+            $package->fill([
+                'subtitle' => $data['subtitle'],
+                'featured' => $data['featured'],
+                'features' => $data['features'],
+                'price' => 0,
+                'discount' => 0,
+                'description' => $data['description'],
+                'status_id' => $activeStatusId,
+            ]);
             $package->save();
 
             foreach ($data['service_names'] as $serviceName) {

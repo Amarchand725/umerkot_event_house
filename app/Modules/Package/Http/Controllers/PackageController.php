@@ -38,6 +38,8 @@ class PackageController extends BaseModuleController
     {
         $columns = [
             'name'      => ['label' => 'name', 'searchable' => 'name'],
+            'subtitle'  => ['label' => 'Subtitle', 'searchable' => 'subtitle'],
+            'featured'  => ['label' => 'Featured', 'html' => true, 'searchable' => false],
             'price'      => ['label' => 'price', 'html' => true, 'searchable' => 'price'],
             'discount'      => ['label' => 'discount', 'searchable' => 'discount'],
             'status_name'     => ['label' => 'Status', 'html' => true, 'searchable' => false],
@@ -70,6 +72,9 @@ class PackageController extends BaseModuleController
                     '</span>';
 
         $row->price = view('back-office.packages.price', ['model' => $row])->render();
+        $row->featured = $row->featured
+            ? '<span class="badge rounded-pill bg-label-warning"><i class="ti ti-star-filled me-1"></i>Featured</span>'
+            : '<span class="text-muted">—</span>';
 
         $row->author_id = $row->author
                 ? view('back-office.partials.avatar', ['user' => $row->author])->render()
